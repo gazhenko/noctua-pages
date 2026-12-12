@@ -878,7 +878,9 @@ function terrainData(snow){
     for(let j=0;j<n;j++){
       for(let i=0;i<n;i++){
         const x=i*step-span*.5,z=j*step-span*.5,k=j*n+i,b=k*3;
-        if(hole>0 && max(abs(x),abs(z))<hole) continue;
+        // Retain a narrow apron inside the hole so curvature, slope
+        // and exposure samples near the rim never hit missing heights.
+        if(hole>0 && max(abs(x),abs(z))<hole-33*step) continue;
         const h=land.height(x,z);
         p[b]=x;p[b+1]=h;p[b+2]=z;
 
@@ -895,7 +897,8 @@ function terrainData(snow){
       let start=cursor,low=Infinity,high=-Infinity;
       for(let j=row;j<row+block;j++)for(let i=col;i<col+block;i++){
         const x=(i+.5)*step-span*.5,z=(j+.5)*step-span*.5;
-        if(hole&&max(abs(x),abs(z))<hole)continue;
+        // Leave the first row of cells for the join to the finer grid.
+        if(hole&&max(abs(x),abs(z))<hole+step)continue;
         const k=j*n+i;
         index[cursor++]=k;index[cursor++]=k+n;index[cursor++]=k+1;
         index[cursor++]=k+n;index[cursor++]=k+n+1;index[cursor++]=k+1;
@@ -1227,7 +1230,9 @@ function updateLighting(ctx) {
     u.uAmbient.value.addScaledVector(new V3(.051,.055,.025),dawn);
     u.uKey.value.addScaledVector(new V3(-.03,.109,.102),dawn);
   }
-  u.uFocus.value=ctx.focus;
+  // Listening highlights belong to the hunt. Keep natural light on
+  // the animals in photographs and best-dive playback.
+  u.uFocus.value=state==='photo'||state==='replay'?0:ctx.focus;
   u.uInFlight.value=phase==='flight'||ctx.replayTime!=null?smoothstep(gameTime,.53,1.23):0;
 }
 
@@ -1244,10 +1249,28 @@ void main(){
 const baseVaryings=`
 varying vec3 vP,vN,vC; varying vec2 vUV;
 `;
+// Blend the two terrain materials through a shared foothill texture and
+// lighting model. It reaches full weight on the common ring of vertices.
+const foothillsGLSL=`
+vec3 foothills(vec3 lit,vec3 turf){
+  float edge=abs(max(abs(vP.x),abs(vP.z))-256.);
+  float width=27.+19.*turf.g;
+  if(edge>=width)return lit;
+  vec3 n=normalize(vN);
+  float up=smoothstep(.55,.936,n.y+.23*(turf.g-.4));
+  vec3 stone=turf*vec3(.65,.69,.72);
+  vec3 woodland=vec3(.038,.067,.052)+turf*vec3(.46,.52,.46);
+  vec3 ice=vec3(.828,.864,.94)*(.72+.46*turf.r);
+  vec3 base=mix(stone,mix(woodland,ice,uSnow),up);
+  vec3 slope=base*sunColor(n,.76)*(.79+.33*turf.g);
+  return mix(slope,lit,smoothstep(0.,width,edge));
+}
+`;
 const groundFragment=`
 ${lightingGLSL}
 ${pastureGLSL}
 ${baseVaryings}
+${foothillsGLSL}
 uniform sampler2D uPasture,uDetail,uTurfN,uLitter,uMountain,uBed;
 uniform vec3 uTrack,uQuarry;
 void main(){
@@ -1358,7 +1381,7 @@ void main(){
     float spark=step(.943,seed)*(1.-smoothstep(.23-aa,.30+aa,length(fract(crystal)-.5)));
     lit+=spark*pow(spec,32.)*shadow*(.53-.61*aa)*(1.-smoothstep(1.9,8.4,dist));
   }
-  gl_FragColor=vec4(foggy(lit,vP),1.);
+  gl_FragColor=vec4(foggy(foothills(lit,mountain),vP),1.);
 }
 `;
 // View-facing crags and treelines on the two outer rings. The three vertex
@@ -1366,6 +1389,7 @@ void main(){
 const ridgeFragment=`
 ${lightingGLSL}
 ${baseVaryings}
+${foothillsGLSL}
 uniform sampler2D uCliff,uMountain;
 void main(){
   vec3 n=normalize(vN);
@@ -1373,7 +1397,7 @@ void main(){
   vec3 grain=texture2D(uNoise,vP.xz*.00119+vP.y*.00334).rgb-.5;
   vec2 face=vec2(vP.x*.76-vP.z*.63,vP.y+.21*vP.z);
   vec3 stone=texture2D(uCliff,face*.0067+.06*grain.xy).rgb;
-  vec3 turf=texture2D(uMountain,vP.xz*.0053).rgb;
+  vec3 turf=texture2D(uMountain,vP.xz*.0055).rgb;
   float relief=vC.r+.19*grain.g+.31*(stone.g-.42);
   float shine=vC.g*max(0.,dot(uLight,n));
   float faceUp=.73*n.y+.27*vC.b;
@@ -1389,14 +1413,15 @@ void main(){
   vec3 lit=base*light*(.59+.52*relief);
   // Dense haze settles in the valleys. Give the highest ridgelines a
   // shorter optical path, preserving the shadows on their leeward faces.
-  float high=altitude*(.79+.14*grain.r)*(.48+.52*uNight);
+  lit=foothills(lit,turf);
+  float high=altitude*(.79+.14*grain.r)*(.48+.52*uNight)*smoothstep(256.,307.,max(abs(vP.x),abs(vP.z)));
   vec3 mist=foggy(lit,vP);
   vec3 farBlue=vec3(.025,.055,.107)*uNight;
   gl_FragColor=vec4(mix(mist,lit+farBlue,high*mix(.47,.57,uSnow)),1.);
 }
 `;
 function makeGround(ctx) {
-  const {land,snow}=ctx;
+  const {snow}=ctx;
   const mat=ctx.material(baseVertex,groundFragment,{
     uPasture:texture('world/meadow',true,8),
     uDetail:texture(snow?'world/snow':'world/grass',true,8),
@@ -1410,21 +1435,6 @@ function makeGround(ctx) {
   function grid({span,count,hole,p,c,index,normals,parts}) {
     const step=span/count,n=count+1;
     const g=new T.BufferGeometry();
-    // Hide ring seams with a shallow skirt, well outside the playable valley.
-    if(hole) {
-      const skirt=new Batch();
-      const m=hole*2/step;
-      for(let side=0;side<4;side++){
-        for(let j=0;j<=m;j++){
-          const x=side<2?(side?-hole:hole):-hole+step*j,z=side>=2?(side===2?-hole:hole):-hole+j*step;
-          const h=land.height(x,z);
-          const k=skirt.vertex(x,h+1,z,0,1,0,0,0,.7,20,20);
-          skirt.vertex(x,h-30,z,0,1,0,0,0,.7,20,20);
-          if(j)skirt.quad(k-2,k-1,k+1,k);
-        }
-      }
-      ctx.add(skirt.geometry(),mat);
-    }
     g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',halfAttribute(c,3));
     g.setIndex(new T.BufferAttribute(index,1));
     g.setAttribute('normal',unitNormals(normals));
@@ -1459,8 +1469,42 @@ function makeGround(ctx) {
       };
     }
   }
+  // Each grid samples the edge at a different interval. Join the two
+  // actual perimeters in order, so there is no vertical wall at the
+  // valley edge and no gap on steep slopes, even at grazing angles.
+  function joinRings(inner,outer){
+    const band=new Batch();
+    const inset=Math.round(outer.count*(.5-outer.hole/outer.span))-1;
+    const a=inner.count,b=outer.count-2*inset;
+    function edge(g,side,lo,length){
+      const hi=g.count-lo,first=band.p.length/3;
+      for(let k=0;k<=length;k++){
+        const x=[lo+k,hi,hi-k,lo][side],z=[lo,lo+k,hi,hi-k][side];
+        const i=3*(z*(g.count+1)+x),{p,normals:n,c}=g;
+        band.vertex(p[i],p[i+1],p[i+2],n[i],n[i+1],n[i+2],0,0,
+          g.hole?c[i]:.62,g.hole?c[i+1]:.76,g.hole?c[i+2]:n[i+1]);
+      }
+      return first;
+    }
+    for(let side=0;side<4;side++){
+      const left=edge(inner,side,0,a),right=edge(outer,side,inset,b);
+      let i=0,j=0;
+      while(i<a||j<b){
+        if((i+1)*b<=(j+1)*a){
+          band.i.push(left+i,left+i+1,right+j);i++;
+        }else{
+          band.i.push(left+i,right+j+1,right+j);j++;
+        }
+      }
+    }
+    const strip=band.geometry();
+    strip.setAttribute('normal',unitNormals(band.n));
+    strip.setAttribute('color',halfAttribute(band.c,3));
+    ctx.add(strip,mountains).name='Ridge join '+outer.hole;
+  }
   const ground=terrainCache[ctx.region]??=terrainData(snow);
   for(const patch of ground)grid(patch);
+  for(let i=1;i<ground.length;i++)joinRings(ground[i-1],ground[i]);
   makeWater(ctx);
 }
 const waterFragment=`
@@ -2984,9 +3028,13 @@ const grassVS=`
 attribute vec4 root,habit;
 #ifdef TURF
 attribute vec2 slope;
+uniform float uInFlight,uSeedReach;
 #endif
 #ifdef BLADE
 attribute vec3 color;
+#endif
+#ifdef BLOOM
+varying vec3 vFlower;
 #endif
 uniform vec3 uEye,uBird,uQuarry;
 uniform float uReach,uTime,uSnow;
@@ -2998,12 +3046,13 @@ varying float vBlade;
 void main(){
   vec3 p=position;
   float d=length(uEye-root.xyz);
-  float len=habit.w==5.?uReach*1.45:uReach;
+  float len=uReach;
   float farFade=1.-smoothstep(len*.67,len,d);
   float h=root.w*farFade;
   float c=cos(habit.x),s=sin(habit.x);
   mat2 turn=mat2(c,s,-s,c);
   #if defined(TURF) && !defined(BLADE)
+    if(habit.w>.5)h*=smoothstep(.52,.865,d/uSeedReach);
     if(habit.w<.5){
       // Keep the single-blade layer nearest the camera. Further out the
       // tuft opens from a narrow base into two offset, curved sprays.
@@ -3020,6 +3069,34 @@ void main(){
     // normal.xz carries the unbent position of each root. All vertices
     // on one blade see the same wind gust and the same ground height.
     stem+=turn*normal.xz*habit.y;
+  #endif
+  #ifdef TURF
+    // Fold the whole plant away from a low camera. Clipping individual
+    // fragments here would leave a horizontal cut through the tips.
+    if(d<6.5&&uInFlight>.001){
+      vec2 axis=uBird.xz-uEye.xz;
+      float t=clamp(dot(stem-uEye.xz,axis)/max(.001,dot(axis,axis)),0.,1.);
+      vec2 gap=stem-uEye.xz-axis*t;
+      float room=mix(uEye.y,uBird.y,t)-root.y-dot(stem-root.xz,slope)-.055-.15*t;
+      float weight=uInFlight*(1.-smoothstep(.11,.53+.21*t,length(gap)));
+      float fold=weight*clamp((h-room)/max(.04,h),0.,.90);
+      // A reed below a descending wing can still stand in front of
+      // the animal. Part the stalks along that lower approach too.
+      vec2 ray=uQuarry.xz-uEye.xz;
+      vec3 reach=uQuarry-uBird;
+      float near=1.-smoothstep(1.65,4.85,length(reach));
+      if(near>0.){
+        float q=clamp(dot(stem-uEye.xz,ray)/max(.001,dot(ray,ray)),0.,1.);
+        vec2 side=stem-uEye.xz-ray*q;
+        float height=mix(uEye.y,uQuarry.y+.043,q)-root.y-dot(stem-root.xz,slope);
+        float amount=uInFlight*near*(1.-smoothstep(.119,.38+q*.22,length(side)));
+        float lower=amount*clamp((h-height+.089)/max(.04,h),0.,.962);
+        gap=mix(gap,side,smoothstep(-.06,.06,lower-fold));
+        fold=max(fold,lower);
+      }
+      p.xz+=p.y*p.y*h*fold*gap*2.6;
+      h*=1.-fold;
+    }
   #endif
   vec2 bend=stem-uBird.xz;
   float sweep=exp(-dot(bend,bend)*1.72)*exp(-max(0.,uBird.y-root.y)*2.27);
@@ -3055,6 +3132,11 @@ void main(){
   #ifdef BLADE
     vC*=color;
     vUV=uv;
+    #ifdef BLOOM
+      // Anchor the pollen and nap to the unbent plant. The spare
+      // component of its stem position identifies the surface.
+      vFlower=vec3(position.xz+vec2(.41,.31)*position.y,normal.y);
+    #endif
   #endif
   gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);
 }
@@ -3068,7 +3150,6 @@ uniform sampler2D uField;
 void main(){
   vec4 grass=texture2D(uField,vUV);
   if(grass.a<.28)discard;
-  if(vP.y>uBird.y-.08)clearLens(vP);
   vec3 albedo=grass.rgb*min(1.44,1./max(.24,grass.a));
   vec3 d=normalize(vP-uEye);
   float trans=pow(max(0.,dot(d,uLight)),3.);
@@ -3103,23 +3184,194 @@ function createBlades(ctx,close){
       return b.vertex(x+cos(r)*s-sin(twist)*w,h*t,z+sin(r)*s+cos(twist)*w,x,1,z,k,t,
         .435*value*hue,.494*value,.194*value);
     };
-    const base=draw(0,-1);draw(0,1);draw(.55,1);draw(.55,-1);draw(1,0);
-    b.quad(base,base+1,base+2,base+3);b.i.push(base+3,base+2,base+4);
+    let left=draw(0,-1),right=draw(0,1);
+    for(const t of close?[.38,.73]:[.55]){
+      const k=draw(t,-1);draw(t,1);
+      b.quad(left,right,k+1,k);left=k;right=k+1;
+    }
+    b.i.push(left,right,draw(1,0));
   }
-  const material=ctx.material('#define BLADE\n#define TURF\n'+grassVS,`
+  return tuftLayer(ctx,b,close?2800:24600);
+}
+// Inside the last few metres the stems are round, with a spray of
+// individual spikelets. Grass and its seed head share the same root
+// so that they stay attached in the wind and in the owl's downwash.
+function seedHeads(ctx){
+  const b=new Batch(),rand=sequence(189371);
+  for(let i=0;i<(ctx.snow?35:16);i++){
+    const a=i*2.39996,dx=cos(a),dz=sin(a);
+    const radius=.065+rand()*.231,x=dx*radius,z=dz*radius;
+    const stem=i<6;
+    const length=stem?.73+.26*rand():.25+.5*rand();
+    const sway=stem?.018+.085*rand():.047+.215*rand();
+    const tone=.72+.48*rand(),hue=.89+.19*rand();
+    const straw=ctx.snow?[.61*hue,.468,.285]:[.546*hue,.578,.233];
+    const grain=ctx.snow?[.846,.733,.515]:[.831,.757,.413];
+    const point=(t,u,v,w,rgb,strength=1)=>b.vertex(
+      x+dx*(sway*t*t+u)-dz*v,length*t,z+dz*(sway*t*t+u)+dx*v,x,1,z,
+      w,t,rgb[0]*tone*strength,rgb[1]*tone*strength,rgb[2]*tone*strength);
+    if(!stem){
+      const width=.004+rand()*.009;
+      const k=point(0,0,-width,-1,straw);
+      point(0,0,width,1,straw);
+      point(.54,width*.5,width*.68,1,straw);
+      point(.54,-width*.5,-width*.68,-1,straw);
+      point(1,0,0,0,straw);
+      b.quad(k,k+1,k+2,k+3);b.i.push(k+3,k+2,k+4);
+      continue;
+    }
+    let base;
+    function ring(t){
+      const r=.0042-.0026*t;
+      const color=t>.72?grain:straw;
+      const k=point(t,r,0,0,color);
+      point(t,-r*.5,r*.866,1,color);point(t,-r*.5,-r*.866,-1,color);
+      if(t)for(let j=0;j<3;j++)b.quad(base+j,base+(j+1)%3,k+(j+1)%3,k+j);
+      base=k;
+    }
+    ring(0);ring(.34);ring(.603);
+    const count=8+i%4;
+    for(let j=0;j<count;j++){
+      const t=.79+.19*j/(count-1);
+      ring(t);
+      const angle=j*2.4+rand()*.55;
+      const u=cos(angle),v=sin(angle);
+      const side=(1.045-t)*(.097+rand()*.111);
+      const height=.032+rand()*.029;
+      const k=point(t+height*.54,u*side*.55-v*.006,v*side*.55+u*.006,1,grain);
+      point(t+height,u*side,v*side,0,grain,1.14);
+      point(t+height*.54,u*side*.55+v*.006,v*side*.55-u*.006,-1,grain,.79);
+      b.quad(base,k,k+1,k+2);
+      // A finer awn extends above the grain.
+      point(t+height*1.84,u*side*1.28,v*side*1.28,0,grain,.93);
+      b.i.push(k,k+1,k+3);
+    }
+  }
+  return tuftLayer(ctx,b,ctx.snow?29000:3600);
+}
+
+// At eye level the riverbank shows the rounded heads of the cattails.
+// On the meadow each flower has a bent stalk, leaves and a domed disk
+// inside a whorl of cupped petals. Each species uses one instanced draw.
+function flowers(ctx,type){
+  const b=new Batch(),rand=sequence(6253+641*type);
+  const reed=type===2,daisy=type===3,aster=type===6;
+  const petals=daisy?[.926,.912,.818]:aster?[.661,.396,.884]:[.982,.57,.056];
+  const disk=daisy?[.866,.54,.114]:aster?[.823,.44,.148]:[.251,.111,.032];
+  const leaves=[.247,.422,.108],stem=[.363,.462,.156],brown=[.408,.193,.071];
+  for(let i=0;i<3;i++){
+    const a=i*TAU/3+rand()*.83,dx=cos(a),dz=sin(a);
+    const r=.086+rand()*.178,x=r*dx,z=r*dz,h=.74+.195*rand();
+    const lean=.06+rand()*.132,tone=.811+.249*rand();
+    const point=(t,u,v,color,light=1,edge=0)=>b.vertex(
+      x+dx*(lean*t*t+u)-dz*v,t*h,z+dz*(lean*t*t+u)+dx*v,
+      x,color===petals?1:color===disk?2:color===brown?3:0,z,
+      edge,t,...color.map(c=>c*light*tone));
+    let base;
+    function round(t,radius,color,light=1){
+      const sides=reed?7:5;
+      for(let j=0;j<sides;j++){
+        const a=j*TAU/sides;
+        const k=point(t,cos(a)*radius,sin(a)*radius,color,light*(.808+.171*cos(a)));
+        if(base!=null&&j)b.quad(base+j-1,base+j,k,k-1);
+      }
+      const start=b.p.length/3-sides;
+      if(base!=null)b.quad(base+sides-1,base,start,start+sides-1);
+      base=start;
+    }
+    const thickness=reed?.008:.0047;
+    round(0,thickness,stem);round(.34,thickness,stem);round(.591,thickness*.81,stem);
+    for(let j=0;j<(reed?7:3);j++){
+      const a=j*2.4,u=cos(a),v=sin(a);
+      const y=reed?0:[0,.34,.591][j],top=reed?.49+rand()*.55:.133;
+      const width=reed?.014+rand()*.009:.021+rand()*.018,reach=.131+.172*rand();
+      const edge=(t,k)=>{
+        const l=reach*t*t,s=width*(1.-t*t)*k;
+        return point(y+t*top,u*l-v*s,v*l+u*s,leaves,.88+.34*t,k);
+      };
+      const k=edge(0,-1);edge(0,1);edge(.54,1);edge(.54,-1);edge(1,0);
+      b.quad(k,k+1,k+2,k+3);b.i.push(k+3,k+2,k+4);
+    }
+    if(reed){
+      round(.724,.006,stem);round(.736,.021,brown,.66);
+      round(.754,.025,brown);round(.917,.024,brown);
+      round(.934,.018,brown);round(.942,.004,stem);round(1.04,.0002,stem);
+      continue;
+    }
+    round(.82,.0039,stem);round(.975,.0046,leaves);round(1.,.013,leaves);
+    const count=daisy?22:aster?25:15;
+    const radius=(daisy?.075:aster?.059:.092)*(.84+rand()*.21);
+    const tilt=rand()*.82-.23;
+    // Tilt the disk and petals together in the stalk's local frame.
+    function bloom(u,v,y,color,level,edge=0){
+      return point(1.+(y-u*tilt)/h,u,v,color,level,edge);
+    }
+    for(let j=0;j<count;j++){
+      const phi=TAU*(j+rand()*.12)/count,u=cos(phi),v=sin(phi);
+      const length=radius*(.839+.194*rand());
+      const curl=(rand()-.46)*.48,level=.749+.28*rand();
+      const petal=(d,k,w,rise)=>{
+        const l=d*length,s=k*w*length*(aster?3.2:4.21)/count;
+        return bloom(l*u-s*v,l*v+s*u,(rise+curl*d*d)*length,petals,level*(.45+.61*d),k);
+      };
+      const k=petal(.16,0,0,.02);
+      petal(.43,-1,.64,.15);petal(.77,-1,.921,.22);
+      petal(.958,-1,.62,.192);petal(1,-.48,.6,.157);
+      petal(.989,0,0,.149);petal(.997,.48,.6,.159);
+      petal(.962,1,.63,.195);petal(.768,1,.943,.218);petal(.424,1,.624,.149);
+      petal(.62,0,0,.097);
+      for(let m=0;m<10;m++)b.i.push(k+m,k+(m+1)%10,k+10);
+    }
+    const top=bloom(0,0,radius*.294,disk,.83);
+    for(let j=0;j<=count;j++){
+      const a=TAU*j/count,u=cos(a)*radius,v=sin(a)*radius;
+      const k=bloom(.335*u,.335*v,.04*radius,disk,.56);
+      bloom(.281*u,.281*v,.184*radius,disk,.84+.24*rand());
+      bloom(.162*u,.162*v,.265*radius,disk,.91+.33*rand());
+      if(j){
+        b.quad(k-3,k,k+1,k-2);b.quad(k-2,k+1,k+2,k-1);
+        b.i.push(k-1,k+2,top);
+      }
+    }
+  }
+  return tuftLayer(ctx,b,2700,true);
+}
+
+function tuftLayer(ctx,b,capacity,bloom=false){
+  const flag=bloom?'#define BLOOM\n':'';
+  const material=ctx.material(flag+'#define BLADE\n#define TURF\n'+grassVS,flag+`
     ${lightingGLSL}
+    #ifdef BLOOM
+    varying vec3 vFlower;
+    #endif
     varying vec3 vP,vC;
     varying vec2 vUV;
     varying float vBlade;
     void main(){
       vec3 area=cross(dFdx(vP),dFdy(vP));
-      if(vP.y>uBird.y-.08)clearLens(vP);
       vec3 toBlade=normalize(vP-uEye);
       float glint=pow(max(0.,dot(toBlade,uLight)),3.);
       float shade=shadowAt(vP+vec3(0.,.085,0.))*movingShadow(vP);
       float light=.61+.64*vUV.y+.18*vBlade+.125*vUV.x;
       float vein=.12*(1.-smoothstep(.0,.203,abs(vUV.x)));
-      vec3 base=mix(vec3(.403,.431,.219),vC,.58+.42*vUV.y);
+      vec3 soil=mix(vec3(.403,.431,.219),vec3(.62,.577,.49),uSnow);
+      vec3 base=mix(soil,vC,.58+.42*vUV.y);
+      #ifdef BLOOM
+        vec2 grid=vFlower.xy*412.;
+        float detail=1.-smoothstep(.31,1.34,length(fwidth(grid)));
+        if(vFlower.z>1.5){
+          vec2 cell=floor(grid);
+          float value=randAt(cell);
+          vec2 offset=vec2(.18)+.64*vec2(value,randAt(cell+4.2));
+          float pollen=1.-smoothstep(.07,.62,length(fract(grid)-offset));
+          float grain=.61+.44*value+.64*pollen;
+          base*=mix(1.,grain,detail);
+          base+=detail*pollen*pollen*vec3(.28,.176,.039)*step(vFlower.z,2.1);
+        }else if(vFlower.z>.5){
+          float ribs=cos(25.*vUV.x+2.*sin(4.*vUV.x));
+          base*=1.+.07*ribs*detail;
+        }
+      #endif
       vec3 lit=base*(light+vein)*(uAmbient+uKey*(.06+shade*(.53+glint*.25)));
       // Grazing light catches the fine, wet edges at the top of a blade.
       vec3 n=area*inversesqrt(max(1.e-26,dot(area,area)));
@@ -3131,14 +3383,30 @@ function createBlades(ctx,close){
       gl_FragColor=vec4(foggy(lit,vP),1.);
     }
     `,{uReach:24});
-  const mesh=addInstances(b.geometry(),material,new Float32Array((close?2800:24600)*10),10,turfAttributes,0);
-  mesh.geometry.attributes.root.data.setUsage(T.DynamicDrawUsage);
-  ctx.group.add(mesh);ctx.noMirror.push(mesh);
-  return mesh;
+  return fieldLayer(ctx,b,material,capacity);
 }
 
-function meadow(ctx){
-  const {snow}=ctx;
+function fieldLayer(ctx,b,mat,capacity){
+  const mesh=addInstances(b.geometry(),mat,new Float32Array(capacity*10),10,turfAttributes,0);
+  const data=mesh.geometry.attributes.root.data;
+  data.setUsage(T.DynamicDrawUsage);
+  ctx.group.add(mesh);ctx.noMirror.push(mesh);
+  let n=0;
+  function append(list,start){
+    if(n+10>data.array.length)return;
+    for(let a=0;a<10;a++)data.array[n++]=list[start+a];
+  }
+  function commit(range){
+    mat.uniforms.uReach.value=range;
+    mesh.geometry.instanceCount=n/10;
+    data.clearUpdateRanges();
+    if(n)data.addUpdateRange(0,n);
+    data.needsUpdate=true;n=0;
+  }
+  return {append,commit,mat};
+}
+
+function broadTufts(ctx){
   const batch=new Batch();
   // Crossed, cupped stems read as volume at high approach angles.
   for(const a of [0,PI*.638]){
@@ -3148,12 +3416,22 @@ function meadow(ctx){
       if(i&&j)batch.quad(k-4,k-3,k,k-1);
     }
   }
-  const grass=ctx.material('#define TURF\n'+grassVS,grassFS,{uField:texture('world/field',false,4),uReach:55});
+  const grass=ctx.material('#define TURF\n'+grassVS,'#define TURF\n'+grassFS,
+    {uField:texture('world/field',false,4),uReach:55,uSeedReach:11});
+  return fieldLayer(ctx,batch,grass,112000);
+}
+
+function meadow(ctx){
+  // Winter clumps are sparse enough to draw as individual stems all
+  // the way to the horizon of the field, without a rectangular base.
+  const {snow}=ctx;
+  const fields=snow?seedHeads(ctx):broadTufts(ctx);
+  const heads=[];
+  if(!snow){
+    heads[1]=seedHeads(ctx);
+    for(const type of [2,3,6,7])heads[type]=flowers(ctx,type);
+  }
   const blades=snow?null:createBlades(ctx,false),fine=snow?null:createBlades(ctx,true);
-  const fields=addInstances(batch.geometry(),grass,new Float32Array((snow?29000:112000)*10),10,turfAttributes,0);
-  ctx.group.add(fields);ctx.noMirror.push(fields);
-  const data=fields.geometry.attributes.root.data;
-  data.setUsage(T.DynamicDrawUsage);
   const tiles=new Map(),srf={fit:true};
   const size=9;
   function create(i,j){
@@ -3196,14 +3474,12 @@ function meadow(ctx){
   function refresh(){
     if(!sight.changed())return;
     const {x,y,z}=camera.position,reach=settings.quality==='ultra'?61:36;
-    grass.uniforms.uReach.value=reach;
     const count=Math.ceil(reach/size)+1;
     const i0=Math.floor(x/size),j0=Math.floor(z/size);
     const shortRange=reach===61?24:15;
+    const seedRange=reach===61?11:7,seedLimit=(seedRange+1.86)**2;
     const nearLimit=(shortRange+2)**2,farLimit=(reach+2)**2;
     const fineRange=reach===61?6.3:4.9,fineLimit=(fineRange+1.85)**2;
-    const raw=blades?.geometry.attributes.root.data,detail=fine?.geometry.attributes.root.data;
-    let start=0,near=0,close=0;
     for(let i=i0-count;i<=i0+count;i++)for(let j=j0-count;j<=j0+count;j++){
       const dx=(i+.5)*size-x,dz=(j+.5)*size-z;
       const d=dx*dx+dz*dz;
@@ -3216,26 +3492,21 @@ function meadow(ctx){
         const px=list[k],py=list[k+1],pz=list[k+2];
         const d2=(px-x)**2+(py-y)**2+(pz-z)**2;
         if(d2>farLimit||!sight.visible(px,py,pz,1.1,sqrt(d2)))continue;
-        if(start+10<=data.array.length)for(let a=0;a<10;a++)data.array[start++]=list[k+a];
-        if(raw&&d2<nearLimit&&near+10<=raw.array.length){
-          for(let a=0;a<10;a++)raw.array[near++]=list[k+a];
-          if(d2<fineLimit&&close+10<=detail.array.length){
-            for(let a=0;a<10;a++)detail.array[close++]=list[k+a];
-          }
+        fields.append(list,k);
+        if(!snow&&d2<nearLimit){
+          blades.append(list,k);
+          if(d2<fineLimit)fine.append(list,k);
+          if(d2<seedLimit)heads[list[k+7]]?.append(list,k);
         }
       }
     }
     for(const [id,t] of tiles)if(max(abs(t.i-i0),abs(t.j-j0))>count+2)tiles.delete(id);
-    if(raw){
-      blades.material.uniforms.uReach.value=shortRange;
-      blades.geometry.instanceCount=near/10;
-      raw.clearUpdateRanges();if(near>0)raw.addUpdateRange(0,near);raw.needsUpdate=true;
-      fine.material.uniforms.uReach.value=fineRange;
-      fine.geometry.instanceCount=close/10;
-      detail.clearUpdateRanges();if(close>0)detail.addUpdateRange(0,close);detail.needsUpdate=true;
+    fields.commit(reach);
+    if(!snow){
+      fields.mat.uniforms.uSeedReach.value=seedRange;
+      for(const layer of heads)layer?.commit(seedRange);
+      blades.commit(shortRange);fine.commit(fineRange);
     }
-    fields.geometry.instanceCount=start/10;
-    data.clearUpdateRanges();if(start>0)data.addUpdateRange(0,start);data.needsUpdate=true;
   }
   ctx.visibility.push(refresh);
 }
@@ -3247,6 +3518,16 @@ const floorVS=`
 attribute vec4 root,habit;
 uniform float uReach,uTime,uKind;
 uniform vec3 uEye;
+#ifdef FIT
+attribute vec2 grade;
+// Rotate the scan into the fitted tangent plane. Keep the rock and
+// the normal rigid so a steep bank cannot shear the exposed edge.
+vec3 settle(vec3 point,vec3 up){
+  float rise=dot(up.xz,point.xz);
+  vec2 plane=point.xz+up.xz*(point.y-rise/(1.+up.y));
+  return vec3(plane.x,point.y*up.y-rise,plane.y);
+}
+#endif
 varying vec3 vP,vN,vC;
 varying vec2 vUV;
 void main(){
@@ -3259,6 +3540,10 @@ void main(){
   vN.y/=habit.y;
   mat2 turn=mat2(c,-s,s,c);
   q.xz=turn*q.xz;vN.xz=turn*vN.xz;
+  #ifdef FIT
+    vec3 up=normalize(vec3(-grade.x,1.,-grade.y));
+    q=settle(q,up);vN=settle(vN,up);
+  #endif
   if(uKind>1.5)q.x+=.41*q.y*q.y*sin(uTime*1.57+root.x+root.z*.3);
   vC=vec3(habit.z,habit.w,position.y);
   vP=root.xyz+q*root.w*fade;
@@ -3300,13 +3585,209 @@ void main(){
   gl_FragColor=vec4(foggy(lit,vP),1.);
 }
 `;
+// Share the top surface of the scanned rocks and logs between prey feet,
+// diving talons and the low camera. Resolve only the objects a flight
+// actually visits. Away from those objects we use the original terrain.
+function makeFooting(ctx){
+  const cells=new Map(),unit=16,step=1/unit;
+  const bucket=x=>Math.floor(x*.5);
+  const key=(x,z)=>x*1024+z;
+  function register(geometry,rows,stride){
+    const p=geometry.attributes.position.array;
+    let reach=0;
+    for(let i=0;i<p.length;i+=3)reach=max(reach,hypot(p[i],p[i+1]*1.1,p[i+2]));
+    for(let i=0;i<rows.length;i+=stride){
+      const x=rows[i],z=rows[i+2],scale=rows[i+3];
+      if(scale<.097)continue;
+      const radius=Math.ceil((reach+.75)*scale*unit)+2;
+      const bound=radius*step;
+      const item={x,z,radius,geometry,rows,i,field:null};
+      for(let j=bucket(z-bound);j<=bucket(z+bound);j++)for(let k=bucket(x-bound);k<=bucket(x+bound);k++){
+        const id=key(k,j);
+        if(!cells.has(id))cells.set(id,[]);
+        cells.get(id).push(item);
+      }
+    }
+  }
+  // Project each triangle into a small local height map, using the
+  // identical yaw, vertical scale and tangent rotation as floorVS.
+  function project({geometry,rows,i,radius}){
+    const p=geometry.attributes.position.array,tri=geometry.index.array;
+    const c=cos(rows[i+4]),s=sin(rows[i+4]),stretch=rows[i+5],size=rows[i+3];
+    const normal=new V3(-rows[i+8],1,-rows[i+9]).normalize();
+    const data=new Float32Array(p.length),width=2*radius+1;
+    for(let k=0;k<p.length;k+=3){
+      const x=c*p[k]+s*p[k+2],z=c*p[k+2]-s*p[k],y=p[k+1]*stretch;
+      const rise=normal.x*x+normal.z*z,t=y-rise/(1.+normal.y);
+      data[k]=radius+unit*size*(x+normal.x*t);
+      data[k+1]=size*(y*normal.y-rise);
+      data[k+2]=radius+unit*size*(z+normal.z*t);
+    }
+    const h=new Float32Array(width*width).fill(-16);
+    for(let k=0;k<tri.length;k+=3){
+      const a=tri[k]*3,b=tri[k+1]*3,d=tri[k+2]*3;
+      const x=data[a],z=data[a+2];
+      const ux=data[b]-x,uz=data[b+2]-z,vx=data[d]-x,vz=data[d+2]-z;
+      const det=ux*vz-uz*vx;
+      if(abs(det)<1e-6)continue;
+      const first=Math.ceil(min(x,data[b],data[d])),last=Math.floor(max(x,data[b],data[d]));
+      const top=Math.ceil(min(z,data[b+2],data[d+2])),bottom=Math.floor(max(z,data[b+2],data[d+2]));
+      for(let r=top;r<=bottom;r++)for(let col=first;col<=last;col++){
+        const u=((col-x)*vz-(r-z)*vx)/det,v=((r-z)*ux-(col-x)*uz)/det;
+        if(u<0||v<0||u+v>1)continue;
+        const at=r*width+col;
+        h[at]=max(h[at],data[a+1]*(1-u-v)+data[b+1]*u+data[d+1]*v);
+      }
+    }
+    // Roll off an overhang to a short ramp. This caps the change in
+    // height in a physics step as an animal bounds over a vertical lip.
+    const drop=step*1.39;
+    for(let j=0;j<width;j++){
+      for(let k=j*width+1;k<(j+1)*width;k++)h[k]=max(h[k],h[k-1]-drop);
+      for(let k=(j+1)*width-2;k>=j*width;k--)h[k]=max(h[k],h[k+1]-drop);
+    }
+    for(let k=width;k<h.length;k++)h[k]=max(h[k],h[k-width]-drop);
+    for(let k=h.length-width-1;k>=0;k--)h[k]=max(h[k],h[k+width]-drop);
+    return h;
+  }
+  function top(x,z){
+    let high=-1e3;
+    const list=cells.get(key(bucket(x),bucket(z)));
+    if(!list)return high;
+    for(const item of list){
+      const {radius,rows,i}=item,width=2*radius+1;
+      const dx=(x-item.x)*unit,dz=(z-item.z)*unit;
+      if(max(abs(dx),abs(dz))>=radius)continue;
+      const h=item.field??=project(item);
+      const col=Math.floor(dx),row=Math.floor(dz),n=col+radius+(row+radius)*width;
+      const a=lerp(h[n],h[n+1],dx-col),b=lerp(h[n+width],h[n+width+1],dx-col);
+      high=max(high,rows[i+1]+lerp(a,b,dz-row));
+    }
+    return high;
+  }
+  const slope={};
+  const height=(x,z)=>max(ctx.surface(x,z,slope).y,top(x,z));
+  ctx.footing=(x,z,out)=>{
+    ctx.surface(x,z,out);
+    const y=top(x,z);
+    if(y>out.y){
+      out.y=y;
+      if(out.fit){
+        out.dx=(height(x+step,z)-height(x-step,z))/(2*step);
+        out.dz=(height(x,z+step)-height(x,z-step))/(2*step);
+      }
+    }
+    return out;
+  };
+  ctx.solidHeight=top;
+  return register;
+}
+
+// Each shrub is a cluster of separately rotated saplings. Build the
+// wood and folded leaves together so a gust moves the whole shoot.
+function makeShrub(ctx,rows){
+  const b=new Batch(),random=sequence(914165);
+  const wood=[.331,.253,-.178];
+  for(let j=0;j<5;j++){
+    const a=j*2.4+.44*random(),dx=sin(a),dz=cos(a);
+    const height=j?.51+random()*.32:.912;
+    const spread=j?.21+random()*.162:.083;
+    const line=[];
+    for(let i=0;i<=6;i++){
+      const t=i/6,reach=spread*pow(t,1.25),sway=.032*sin(t*5)*t;
+      line.push(new V3(dx*reach+dz*sway,height*t,dz*reach-dx*sway));
+    }
+    b.tube(line,[.014,.012,.009,.007,.005,.0034,.0019],4,wood,0,1,false);
+    for(let i=0;i<10;i++){
+      const f=1.89+.45*i,k=Math.floor(f);
+      const base=line[k].clone().lerp(line[k+1],f-k);
+      const angle=a+i*2.4+random()*.93;
+      const d=new V3(sin(angle),.35+random()*.89,cos(angle));
+      const size=.103+random()*.061;
+      const across=new V3(-d.z,.53*random()-.265,d.x).multiplyScalar(size*.312);
+      d.normalize().multiplyScalar(size);
+      const tint=.76+.53*random(),green=[tint*(.828+.28*random()),tint*1.073,tint*.81];
+      const first=b.p.length/3;
+      for(const t of [0,.56,1]){
+        const center=base.clone().addScaledVector(d,t);
+        center.y-=size*.356*t*t;
+        for(const side of [-1,0,1]){
+          const v=center.clone().addScaledVector(across,side);
+          v.y+=abs(side)*size*.082;
+          b.vertex(v.x,v.y,v.z,0,1,0,.5+.5*side,t,...green);
+        }
+      }
+      for(const u of [first,first+1,first+3,first+4])b.quad(u,u+1,u+4,u+3);
+    }
+  }
+  const vertex=`
+    attribute vec4 root,habit;
+    attribute vec3 color;
+    uniform vec3 uBird,uQuarry,uEye;
+    uniform float uInFlight,uTime,uReach;
+    ${baseVaryings}
+    void main(){
+      vec2 base=root.xz;
+      float distanceToEye=distance(root.xyz,uEye);
+      float scale=1.-smoothstep(.69*uReach,uReach,distanceToEye);
+      float c=cos(habit.x),s=sin(habit.x);
+      mat2 turn=mat2(c,s,-s,c);
+      vec3 p=position;
+      p.xz=turn*p.xz*habit.y;
+      p.y*=root.w;
+      vN=normal;
+      vN.xz=turn*vN.xz;
+      vC=color*habit.z;vUV=uv;
+      float ripple=sin(dot(root.xz,vec2(.53,.32))+uTime*1.7);
+      p.x+=p.y*p.y*(.018+.031*ripple);
+      if(color.b>0.)p.y+=.0067*uv.y*sin(14.*p.x+21.*p.z+4.73*uTime);
+      if(distanceToEye<7.5&&uInFlight>.0){
+        vec3 end=uBird;
+        float low=1.-smoothstep(1.55,4.91,distance(uQuarry,uBird));
+        end=mix(end,uQuarry,low);
+        vec2 axis=end.xz-uEye.xz;
+        float t=clamp(dot(base-uEye.xz,axis)/max(.001,dot(axis,axis)),0.,1.);
+        vec2 gap=base-uEye.xz-axis*t;
+        float width=habit.y*.38;
+        float height=mix(uEye.y,end.y,t)-root.y;
+        float room=1.-smoothstep(.14+width*.19,.63+width,length(gap));
+        float bend=uInFlight*room*(1.-smoothstep(.49,1.34,height/root.w));
+        vec2 outward=gap/(.17+length(gap));
+        p.xz=p.xz*(1.-.52*bend)+outward*p.y*(.96*bend);
+        p.y*=1.-bend*.938;
+      }
+      vP=root.xyz+scale*p;
+      gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);
+    }`;
+  const fragment=`
+    ${lightingGLSL}
+    ${baseVaryings}
+    uniform sampler2D uLeaf;
+    void main(){
+      vec4 d=texture2D(uLeaf,vUV);
+      bool leaf=vC.b>0.;
+      if(leaf&&d.a<.32)discard;
+      vec3 n=normalize(vN);
+      if(leaf&&n.y<0.)n=-n;
+      vec3 base=abs(vC)*(leaf?d.rgb:vec3(.83));
+      float shade=shadowAt(vP+vec3(0.,.055,0.))*movingShadow(vP);
+      vec3 light=sunColor(n,shade);
+      float trans=max(.0,dot(normalize(vP-uEye),uLight));
+      if(leaf)light+=uKey*shade*(.104+.423*pow(trans,3.1));
+      gl_FragColor=vec4(foggy(base*light,vP),1.);
+    }`;
+  const mat=ctx.material(vertex,fragment,{uLeaf:texture('world/leaf',false,8),uReach:94});
+  return {shape:b.geometry(true),mat,range:94,rows};
+}
+
 function forestFloor(ctx){
-  const {land,snow}=ctx,srf={},rng=sequence(123912+ctx.region);
+  const {land,snow}=ctx,srf={fit:true},rng=sequence(123912+ctx.region);
   const layers=[];
   function layer(name,tex,kind,range){
-    const mat=ctx.material(floorVS,floorFS,{uKind:kind,uScan:texture('world/'+tex,false,4),
+    const fit=kind<2;
+    const mat=ctx.material((fit?'#define FIT\n':'')+floorVS,floorFS,{uKind:kind,uScan:texture('world/'+tex,false,4),
       uRock:texture('world/stone',true,4),uRockN:texture('world/stoneN',true,4),uReach:range});
-    const obj={name,mat,range,rows:[]};
+    const obj={name,mat,range,rows:[],fit};
     layers.push(obj);return obj.rows;
   }
   const rocks=[0,1,2].map((k)=>layer('erratic'+k,'lichenMap',0,[135,101,63][k]));
@@ -3316,7 +3797,9 @@ function forestFloor(ctx){
   function rock(x,z,s,kind=0) {
     ctx.surface(x,z,srf);
     if(srf.y<-.5||srf.path<1.16||srf.y<.08&&s<.12||ctx.trailDistance(x,z)<.83)return;
-    rocks[kind].push(x,srf.y-s*.03,z,s,rng()*TAU,.48+rng()*.61,.8+rng()*.29,rng());
+    const grade=hypot(srf.dx,srf.dz),tilt=.88/max(1.,grade);
+    const y=srf.y-s*(.076+.087*min(1.,grade));
+    rocks[kind].push(x,y,z,s,rng()*TAU,.48+rng()*.61,.8+rng()*.29,rng(),srf.dx*tilt,srf.dz*tilt);
     if(s>.21)ctx.splat(x,z,s*1.98,.84);
   }
   for(let i=0;i<1425;i++){
@@ -3337,7 +3820,11 @@ function forestFloor(ctx){
     if(cover<.15&&rng()>.13)continue;
     if(rng()<.08&&cover>.25){
       const yaw=rng()*TAU,s=.53+rng()*.64;
-      logs.push(x,srf.y+s*.115,z,s,yaw,.92,.89+rng()*.29,1);
+      const dx=cos(yaw),dz=-sin(yaw),r=1.5*s;
+      const y=ctx.surface(x+dx*r,z+dz*r,{}).y;
+      const base=ctx.surface(x-dx*r,z-dz*r,{}).y;
+      const slope=(y-base)/(2*r);
+      logs.push(x,(y+base)*.5+s*.093,z,s,yaw,.92,.89+rng()*.29,1,slope*dx,slope*dz);
       for(let k=-2;k<=2;k++)ctx.splat(x+s*k*.72*cos(yaw),z-s*k*.72*sin(yaw),s*1.22,.76);
     }else if(rng()<.68){
       const radius=(.12+rng()**2*.87)*(cover+.33);
@@ -3356,7 +3843,8 @@ function forestFloor(ctx){
       if(rng()<.42){
         const h=.51+rng()**1.4*1.45;
         for(let k=0;k<4;k++){
-          bushes.push(x+rng()*.54,srf.y-.056,z+rng()*.43,h*(.59+.53*rng()),k*.81+rng()*.66,h*(.93+.43*rng()),.74+.37*rng(),5);
+          const u=x+rng()*.54,v=z+rng()*.43;
+          bushes.push(u,ctx.surface(u,v,srf).y-.026,v,h*(.59+.53*rng()),k*.81+rng()*.66,h*(.93+.43*rng()),.74+.37*rng(),5);
         }
         ctx.splat(x,z,h*1.32,.867);
       }else{
@@ -3369,16 +3857,17 @@ function forestFloor(ctx){
         }
       }
     }
-    const leafy=new Batch();
-    leafy.face(new V3(-.5,0,0),new V3(.5,0,0),new V3(.5,1,0),new V3(-.5,1,0));
-    const m=ctx.material(grassVS,grassFS,{uField:texture('world/field'),uReach:83});
-    layers.push({shape:leafy.geometry(),mat:m,range:94,rows:bushes});
+    layers.push(makeShrub(ctx,bushes));
   }
+  const register=makeFooting(ctx);
   const attrs=[['root',4],['habit',4]];
   for(const l of layers) {
     const geo=l.shape||readModel('world/'+l.name);
     l.rows=new Float32Array(l.rows);
-    const mesh=addInstances(geo,l.mat,new Float32Array(l.rows.length),8,attrs,0);
+    l.stride=l.fit?10:8;
+    if(l.fit)register(geo,l.rows,l.stride);
+    const mesh=addInstances(geo,l.mat,new Float32Array(l.rows.length),l.stride,
+      l.fit?[...attrs,['grade',2]]:attrs,0);
     const buf=mesh.geometry.attributes.root.data;
     buf.setUsage(T.DynamicDrawUsage);l.buffer=buf;l.mesh=mesh;
     ctx.group.add(mesh);
@@ -3389,17 +3878,17 @@ function forestFloor(ctx){
     if(!sight.changed())return;
     const {x,y,z}=camera.position,detail=preset[settings.quality].detail;
     for(const l of layers){
-      const {rows,buffer,mesh,mat}=l;
+      const {rows,buffer,mesh,mat,stride}=l;
       const range=l.range*detail;
       const d2=(range+2)**2;
-      mat.uniforms.uReach.value=range/(l.shape?1.45:1);
+      mat.uniforms.uReach.value=range;
       let c=0;
-      for(let i=0;i<rows.length;i+=8){
+      for(let i=0;i<rows.length;i+=stride){
         const d=(rows[i]-x)**2+(rows[i+1]-y)**2+(rows[i+2]-z)**2;
         if(d>d2||!sight.visible(rows[i],rows[i+1],rows[i+2],rows[i+3]*3,sqrt(d)))continue;
-        for(let k=0;k<8;k++)buffer.array[c++]=rows[i+k];
+        for(let k=0;k<stride;k++)buffer.array[c++]=rows[i+k];
       }
-      mesh.geometry.instanceCount=c/8;
+      mesh.geometry.instanceCount=c/stride;
       buffer.clearUpdateRanges();if(c)buffer.addUpdateRange(0,c);buffer.needsUpdate=true;
     }
   });
@@ -5093,7 +5582,7 @@ attribute vec4 action;
 attribute float variety;
 attribute float lift;
 attribute vec2 incline;
-uniform float uHare;
+uniform float uHare,uSnow;
 uniform vec3 uBird;
 varying vec3 vP,vN,vC,vModel;varying vec2 vUV;
 // Shortest rotation from world up into the terrain's tangent frame.
@@ -5105,6 +5594,7 @@ vec3 alignGrade(vec3 p,vec3 n){
 void main(){
   float t=action.x,run=action.y,scale=action.z;
   vec3 p=position;
+  vec3 n=normal;
   vModel=position;
   float rear=smoothstep(-.035,.087,p.z);
   float feet=1.-smoothstep(.012,.077,p.y);
@@ -5120,12 +5610,36 @@ void main(){
     p.x+=sign(p.x)*ears*.011*sin(t*.43);
     p.y+=pow(max(0.,sin(t-.29)),1.56)*run*.107;
   }else{
-    float tail=smoothstep(.171,.414,p.z);
-    p.z-=variety*tail*.204;
-    p.y+=variety*.018*smoothstep(.027,.139,p.y);
-    p.x+=.039*tail*sin(t*.62-p.z*9.);
-    p.y-=tail*lift*.168;
-    feet*=1.-tail;
+    // A field mouse has a pointed face and a long mobile tail. Voles
+    // have rounder cheeks. A lemming's small ears sit down in its coat.
+    float lemming=uSnow*(1.-variety);
+    float stout=.59*variety+lemming;
+    float head=1.-smoothstep(-.133,-.034,p.z);
+    float tail=smoothstep(.139,.216,p.z);
+    float muzzle=max(0.,-.093-p.z);
+    float width=1.+stout*(.121+.19*head);
+    p.x*=width;
+    p.y+=stout*(.014*head*smoothstep(.028,.067,p.y)
+                 -.016*(1.-smoothstep(.0,.055,abs(p.y-.049)))*(1.-head)*(1.-tail));
+    p.y-=max(0.,p.y-.151)*stout*.59*(1.-smoothstep(-.054,.015,p.z));
+    p.z+=muzzle*stout*.36;
+    n.x/=width;
+    n.z/=1.-.36*stout*head;
+    // Rescale from the rump, including lateral bends and droop. Keeping
+    // this monotone avoids doubling a shortened tail back on itself.
+    float lengthScale=1.-(.69-.22*uSnow)*variety-.929*lemming;
+    float tip=smoothstep(.157,.418,position.z);
+    float along=max(0.,p.z-.155);
+    float shortened=1.-lengthScale;
+    p.z-=shortened*(along-.029*(1.-exp(-along/.029)));
+    p.z*=1.-.127*stout;
+    float arc=.051*(1.-smoothstep(0.,.092,abs(position.z-.294)))-.05*smoothstep(.356,.45,position.z);
+    vec2 axis=vec2(arc,max(.0,.073-.166*position.z));
+    vec2 stub=vec2(0.,.051-.101*along)+(position.xy-axis)*.86;
+    p.xy=mix(p.xy,stub,tail*shortened);
+    p.x+=.039*tip*lengthScale*sin(t*.62-position.z*9.);
+    p.y-=tip*lift*.168*lengthScale;
+    feet*=1.-smoothstep(.145,.189,position.z);
   }
   p.z+=feet*stride*run*.057;
   p.y+=feet*max(0.,cos(t+rear*3.12))*.029*run;
@@ -5137,7 +5651,7 @@ void main(){
   float c=cos(place.w),s=sin(place.w);
   mat2 turn=mat2(c,s,-s,c);
   p.xz=turn*p.xz;
-  vN=normal;vN.xz=turn*normal.xz;
+  vN=n;vN.xz=turn*n.xz;
   vec3 groundN=normalize(vec3(-incline.x,1.,-incline.y));
   p=alignGrade(p,groundN);
   vN=alignGrade(vN,groundN);
@@ -5177,11 +5691,32 @@ void main(){
     vec3 micro=texture2D(uMouseN,vUV).rgb*2.-1.;
     n=tangentNormal(n,vP,vUV,micro*vec3(.68,.68,1.));
     float eye=1.-smoothstep(.03,.087,f.r);
-    vec3 hue=mix(vec3(1.64,1.42,1.211),vec3(1.18,1.23,1.29),vC.y);
-    hue=mix(hue,vec3(1.52,1.41,1.11),uSnow*(1.-vC.y));
-    albedo=f*hue;
-    albedo=mix(albedo,albedo*1.28+vec3(.126,.128,.104),1.-smoothstep(.038,.082,vModel.y));
-    gloss=eye*smoothstep(.06,.094,vModel.y);
+    float vole=vC.y,lemming=uSnow*(1.-vole);
+    float hairs=clamp(dot(f,vec3(.59,.31,.1))-.18,-.134,.16);
+    float height=vModel.y-.067*hairs;
+    vec3 brown=vec3(1.64,1.42,1.21);
+    vec3 russet=mix(vec3(1.46,1.39,1.31),vec3(2.08,1.27,.91),uSnow*smoothstep(.065,.141,height));
+    albedo=f*mix(brown,russet,vole);
+    if(lemming>.5){
+      // Broken charcoal cap and saddle against the ochre flanks of
+      // a Norway lemming. Let the underlying fur break up the borders.
+      float z=vModel.z+hairs*.096;
+      float cap=(1.-smoothstep(-.077,-.039,z))*smoothstep(.048,.087,height);
+      float mantle=smoothstep(.03,.088,z)*smoothstep(.094,.147,height);
+      float back=smoothstep(.044,.065,.071-abs(vModel.x)+hairs*.078)*smoothstep(.117,.158,height);
+      float mask=max(cap,max(mantle,back));
+      vec3 fur=vec3(.64,.38,.116)+hairs*1.46;
+      fur=mix(fur,vec3(.079,.064,.055)+hairs*.65,mask);
+      float ear=smoothstep(.158,.171,height)*(1.-smoothstep(-.085,-.044,z));
+      fur=mix(fur,vec3(.29,.199,.112)+hairs,ear);
+      albedo=mix(max(vec3(.012),fur),albedo,max(eye,smoothstep(.128,.176,z)));
+    }
+    float belly=(1.-smoothstep(.035,.085,height))*(1.-smoothstep(.128,.19,vModel.z));
+    vec3 cream=vec3(.71,.648,.535)+hairs*1.14;
+    albedo=mix(albedo,cream,belly*(.54+.38*lemming+.16*vole));
+    float nose=(1.-smoothstep(-.2,-.193,vModel.z))*smoothstep(.043,.059,vModel.y);
+    albedo=mix(albedo,mix(vec3(.536,.334,.276),vec3(.125,.083,.075),lemming),nose);
+    gloss=eye*smoothstep(.06,.094,vModel.y)+.12*nose;
   }
   vec3 view=normalize(uEye-vP);
   float key=1.-smoothstep(1.,16.,length(uEye-vP));
@@ -5358,7 +5893,7 @@ function makeWildlife(ctx){
     a.kind=kind;a.name=names[kind];a.value=points[kind];a.alive=true;a.hidden=0;
     a.scale=[.547,.611,snow?.843:.714][kind]*(.93+random()*.16);a.tint=.87+.28*random();
     a.yaw=random()*TAU;a.turn=a.yaw;
-    a.p.set(x,ctx.surface(x,z,sample).y+.006,z);
+    a.p.set(x,ctx.footing(x,z,sample).y+.006,z);
     a.speed=0;a.stride=TAU*random();a.run=0;a.pause=.3+2.6*random();
     a.nextSound=gameTime+random()*2.5;
     a.brave=first&&a.id===0;
@@ -5410,7 +5945,7 @@ function makeWildlife(ctx){
         const tx=x+sin(a.yaw)*a.speed*dt,tz=z-cos(a.yaw)*a.speed*dt;
         if(land.waterDist(tx,tz)>.39&&max(abs(tx),abs(tz))<196&&
           !ctx.inVillage(tx,tz,2.2)&&!ctx.trunks(tx,tz,.75)){
-          a.p.x=tx;a.p.z=tz;a.p.y=ctx.surface(tx,tz,sample).y+.006;
+          a.p.x=tx;a.p.z=tz;a.p.y=ctx.footing(tx,tz,sample).y+.006;
           tracks?.step(a,a.speed*dt,dist);
         }else{a.turn+=PI;a.yaw=a.turn;a.pause=.55;}
       }
@@ -5470,7 +6005,7 @@ function makeWildlife(ctx){
       row[j]=position.x;row[j+1]=position.y;row[j+2]=position.z;row[j+3]=yaw;
       row[j+4]=a.stride;row[j+5]=min(1,a.speed*.82)*(1-lift);row[j+6]=scale;
       row[j+7]=a.tint;row[j+8]=+(a.kind===1);row[j+9]=lift;
-      ctx.surface(a.p.x,a.p.z,surface);
+      ctx.footing(a.p.x,a.p.z,surface);
       const weight=(1.-lift)/max(1,hypot(surface.dx,surface.dz)*1.38);
       row[j+10]=surface.dx*weight;row[j+11]=surface.dz*weight;
     }
@@ -5649,7 +6184,7 @@ function makeFlight(ctx){
   const owl=makeOwl(ctx),b=owl.bird,r=owl.size;
   const {spawn}=ctx;
   const sample={};
-  const ground=(x,z)=>max(0,ctx.surface(x,z,sample).y);
+  const ground=(x,z)=>max(0,ctx.footing(x,z,sample).y);
   // Bucket nearby trunks for flight clearance, prey placement and line of sight.
   const buckets=new Map(),key=(x,z)=>Math.floor(x/9)*2048+Math.floor(z/9);
   for(const h of [...ctx.localTrees,...ctx.poles]){
@@ -5729,7 +6264,7 @@ function makeFlight(ctx){
   }
   function reset(){
     recording.reset();
-    pan=1;sweep=armTurn=0;lastFrame=-1;
+    pan=1;sweep=armTurn=armPull=0;lastFrame=-1;
     Object.assign(player,{yaw:0,pitch:0,bank:0,rate:0,vy:0,speed:9,alt:10,look:0,tilt:.23,
       gaze:0,nod:-.12,beat:0,strength:0,strike:0,combo:0,caught:0,dives:0,chainTime:0,chainBest:0,
       dive:null,carry:null,target:null,nearest:null,guide:null,stage:0,difficulty:0,
@@ -5883,10 +6418,22 @@ function makeFlight(ctx){
     const step=max(.001,hypot(x-p.x,z-p.z));
     const limit=min(1,dt*31.4/step);
     x=lerp(p.x,x,limit);z=lerp(p.z,z,limit);
-    const h=ground(x,z);
+    let h=ground(x,z);
     let height=lerp(d.start.y,d.end.y+.168*r,pow(u,1.31))+.17*sin(a*PI);
     if(d.target)height+=reach*(backHeight(d.target)/r-.041);
     height=max(h+.16*r,height,obstacleFloor(x,z));
+    // A steep bank or a roof under a missed dive can convert a small
+    // horizontal step into a much larger vertical hop. Budget the full
+    // displacement, then recheck clearance at the shortened endpoint.
+    const budget=dt*34.5;
+    for(let i=0;i<3;i++){
+      const span=hypot(x-p.x,height-p.y,z-p.z);
+      if(span<=budget+.0001)break;
+      const fraction=budget/span;
+      x=lerp(p.x,x,fraction);z=lerp(p.z,z,fraction);
+      h=ground(x,z);
+      height=max(h+.16*r,lerp(p.y,height,fraction),obstacleFloor(x,z));
+    }
     const pitch=atan2(height-p.y,max(.00001,hypot(p.x-x,p.z-z)));
     player.pitch=damp(player.pitch,lerp(clamp(pitch,-1.19,.31),.37,smoothstep(a,.796,.997)),17,dt);
     player.bank=damp(player.bank,-angleDiff(player.yaw,dir)*.55,9,dt);
@@ -5929,10 +6476,13 @@ function makeFlight(ctx){
     }
     const delta=player.speed*dt*smoothstep(gameTime,.22,.82);
     const x=p.x+delta*forwardX,z=p.z+delta*forwardZ;
-    const h=ground(x,z);
-    const under=p.y-h;
+    // Follow the broader terrain while cruising. Small stones matter
+    // for contact, but should not pump the autopilot on every pass.
+    const base=max(0,ctx.surface(x,z,sample).y);
+    const h=max(base,ctx.solidHeight(x,z));
+    const under=p.y-base;
     const floor=max(h+1.16,obstacleFloor(x,z));
-    const avoid=max(ground(x+forwardX*5,z+forwardZ*5)+1.5,
+    const avoid=max(1.5,ctx.surface(x+forwardX*5,z+forwardZ*5,sample).y+1.5,
       obstacleFloor(x+forwardX*4.8,z+forwardZ*4.8,2.4),obstacleFloor(x,z,1.03));
     let dy=climb*(climb>0?5.6:6.12);
     if(climb===0){
@@ -6121,13 +6671,45 @@ function roomToSwing(yaw){
     ctx.stem(tree,p.y+.25,stem);
     const dx=stem.x-p.x,dz=stem.z-p.z;
     const across=pan*(dx*c+dz*s),ahead=dx*s-dz*c;
-    const danger=smoothstep(across,-.6,.4)*(1-smoothstep(across-stem.y,.77*r,2.18*r));
+    const danger=smoothstep(across,-.94,-.136)*(1-smoothstep(across-stem.y,.77*r,2.18*r));
     room=min(room,1.-danger*(1.-smoothstep(abs(ahead+.62),1.92,5.28)));
   }
   return room;
 }
+// A trunk may pass from one side of the arm to the other during
+// a fast dive. Draw the lens forward while it crosses the tip of
+// the arm, then let it ease back out after the trunk has cleared.
+function pullCamera(p,eye,dt,continuous){
+  const x=eye.x-p.x,z=eye.z-p.z,reach=max(.01,hypot(x,z));
+  let snug=0,limit=0;
+  for(const tree of nearby(p.x,p.z)){
+    if(p.y>tree.y+tree.h+.54||abs(tree.x-p.x)>6||abs(tree.z-p.z)>6)continue;
+    const t=sat(((tree.x-p.x)*x+(tree.z-p.z)*z)/(reach*reach));
+    ctx.stem(tree,lerp(p.y,eye.y,t),stem);
+    const dx=stem.x-p.x,dz=stem.z-p.z;
+    const along=(dx*x+dz*z)/reach;
+    if(along<=0)continue;
+    const side=abs(dx*z-dz*x)/reach;
+    const radius=stem.y+.058*r;
+    const close=1.-smoothstep(side,radius,radius+.375*r);
+    const room=(reach+radius-along)/reach;
+    if(close>0&&room>0){
+      const overlap=max(0,(reach-along+sqrt(max(0,radius*radius-side*side)))/reach);
+      if(side<radius)limit=max(limit,overlap);
+      snug=max(snug,min(.109,room)*close);
+    }
+  }
+  if(dt!==0||!lastSubject.equals(p)){
+    const change=continuous?clamp(snug-armPull,-dt*.62,dt*1.91):snug-armPull;
+    armPull=clamp(max(armPull+change,limit),0,.34);
+  }
+  if(armPull>0){
+    eye.lerp(p,armPull);
+    eye.y=max(eye.y,ground(eye.x,eye.z)+.27);
+  }
+}
 const lastSubject=new V3();
-let pan=1,sweep=0,armTurn=0,terrainPitch=0,lastFrame=-1;
+let pan=1,sweep=0,armTurn=0,armPull=0,terrainPitch=0,lastFrame=-1;
 function clearCamera(p,eye){
   const dt=gameTime-lastFrame;
   const continuous=dt>0&&dt<.15&&lastSubject.distanceToSquared(p)<4;
@@ -6135,13 +6717,14 @@ function clearCamera(p,eye){
     const desired=cameraCorrection(p,eye);
     armTurn=continuous?armTurn+clamp(desired-armTurn,-4.4*dt,4.4*dt):desired;
   }
-  lastSubject.copy(p);lastFrame=gameTime;
   if(armTurn){
     const bx=eye.x-p.x,bz=eye.z-p.z;
     eye.x=p.x+bx*cos(armTurn)-bz*sin(armTurn);
     eye.z=p.z+bz*cos(armTurn)+bx*sin(armTurn);
     eye.y=max(eye.y,ground(eye.x,eye.z)+.32);
   }
+  pullCamera(p,eye,dt,continuous);
+  lastSubject.copy(p);lastFrame=gameTime;
   return armTurn;
 }
 function chaseCamera(){
@@ -6205,7 +6788,8 @@ function chaseCamera(){
   camera.lookAt(track.add(camera.position));
   camera.rotateZ((dtBank*.138+sin(player.beat*.5)*.0036*player.strength)*wake);
   camera.fov=lerp(39,57+ctx.dive*9*wake-ctx.focus*6.+max(0,player.speed-10)*.41,launchTime);
-  ctx.focusDistance=distance;ctx.blur=(1-launchTime)*.49;
+  if(armPull>0)camera.fov=2*Math.atan(Math.tan(camera.fov*.5*RAD)/(1.-.85*armPull))/RAD;
+  ctx.focusDistance=distance*(1.-armPull);ctx.blur=(1-launchTime)*.49;
 }
 // Draw the nearer wing in a fraction of a second before a close pass.
 // Position and heading alone determine the pose, including in a replay.
@@ -6787,18 +7371,22 @@ function makeReplay(){
     const delta=(t-clip.hit)*STEP,scale=flight.owl.size;
     const near=1.-smoothstep(abs(delta),.02,.74);
     const progress=smoothstep(delta,-1.02,1.025);
-    const angle=reduced()?1.26:lerp(.42,2.68,progress);
+    // Start the last turn before the first recovery downstroke.
+    const pass=smoothstep(delta,-.227,.115)*(1.-smoothstep(delta,.27,.91));
+    const angle=reduced()?2.44:lerp(.42,2.68,progress)+.34*pass;
     const radius=(1.79+.54*near+.38*(1.-progress))*scale*clamp(1.56/camera.aspect,1,1.86);
     const height=scale*(lerp(1.27,.383,smoothstep(delta,-1.05,-.025))+.16*smoothstep(delta,.21,.83));
     return {angle,radius,height,near,delta};
   }
-  // Orbit around the owl on a sphere. If a tree forces us overhead
-  // during the approach, come back down to see the feet at contact.
+  // Positive levels raise the camera on an arc. Negative levels pull
+  // the lens in through a narrow opening without hiding the owl's feet.
+  // The field of view compensates for the change in viewing distance.
   function boom(f,lift){
     const base=atan2(f.height,f.radius);
-    const tilt=lerp(base,1.305,lift);
-    const d=hypot(f.radius,f.height);
-    return {radius:cos(tilt)*d,height:sin(tilt)*d};
+    const tilt=lerp(base,1.305,max(0,lift));
+    const distance=hypot(f.radius,f.height);
+    const scale=lerp(1,max(.608,1.49*flight.owl.size/distance),max(0,-lift));
+    return {radius:cos(tilt)*distance*scale,height:sin(tilt)*distance*scale,scale};
   }
   function viewpoint(eye,p,arm,angle){
     eye.copy(p).addScaledVector(side,arm.radius*sin(angle)).addScaledVector(ahead,-arm.radius*cos(angle));
@@ -6812,14 +7400,40 @@ function makeReplay(){
     const p=new V3(),eye=new V3();
     const shots=Array.from({length:n},(_,i)=>{
       const t=min(i*spacing,clip.count-1);
-      return {f:field(t),at:t*flight.recording.stride,time:clip.time+t*STEP};
+      const at=t*flight.recording.stride,f=field(t);
+      // Follow the original animal on approach and the feet on lift-off.
+      const q=at+19+10*clip.animal,d=clip.data;
+      const aim=new V3().fromArray(d,q+1);
+      aim.y+=d[q+7]*(d[q+9]===2?.151:.086);
+      const lift=smoothstep(f.delta,.006,.069);
+      aim.lerp(new V3(d[at],d[at+1]-.185*flight.owl.size,d[at+2]),lift);
+      return {f,at,aim,time:clip.time+t*STEP};
     });
+    // A log can pass between the camera and the animal even when
+    // both endpoints are clear. Check the full ray around contact.
+    function obstruction(aim,f){
+      if(f.delta<-.19||f.delta>.22)return 0;
+      let depth=0;
+      const half=.144*flight.owl.size/max(1.2,hypot(eye.x-aim.x,eye.z-aim.z));
+      const dx=(aim.z-eye.z)*half,dz=(eye.x-aim.x)*half;
+      for(let k=1;k<=13;k++){
+        const u=k/14,x=lerp(aim.x,eye.x,u),z=lerp(aim.z,eye.z,u);
+        const h=world.solidHeight(x,z);
+        const y=lerp(aim.y,eye.y,u);
+        if(h<y-.43)continue;
+        const w=1.-.61*u;
+        const side=max(world.solidHeight(x+dx*w,z+dz*w),world.solidHeight(x-dx*w,z-dz*w));
+        depth=max(depth,max(h+.052,side+.014)+u*.152-y);
+      }
+      return depth;
+    }
     // Most catches have an unobstructed view from one side.
     for(const sign of [1,-1]){
-      const clear=shots.every(({at,f,time})=>{
+      const clear=shots.every(({at,f,time,aim})=>{
         p.fromArray(clip.data,at);
         viewpoint(eye,p,f,f.angle*sign);
-        return flight.cameraCorrection(p,eye,.43,time)===0;
+        if(abs(f.delta)<.08&&world.footing(eye.x,eye.z,sample).y+.29>eye.y)return false;
+        return !obstruction(aim,f)&&flight.cameraCorrection(p,eye,.43,time)===0;
       });
       if(clear){
         path={sign,turn:new Float32Array(n),lift:new Float32Array(n)};
@@ -6828,16 +7442,22 @@ function makeReplay(){
     }
     // At each point the camera can stay put, bank one angular step in
     // either direction or rise or fall one level. A diagonal costs both.
-    const levels=11,size=bands*levels,link=new Uint16Array(n*size);
+    const home=5,levels=home+11,size=bands*levels,link=new Uint16Array(n*size);
+    const offset=k=>(k-home)/(k<home?home:10);
     let last=new Float32Array(size),next=new Float32Array(size),best=Infinity;
     for(const sign of [1,-1]){
       last.fill(0);
       for(let i=0;i<n;i++){
-        const {f,at,time}=shots[i];
+        const {f,at,time,aim}=shots[i];
         p.fromArray(clip.data,at);
         const near=f.near*f.near;
+        const turn=angleDiff(clip.heading,clip.data[at+3]);
+        const stroke=smoothstep(f.delta,-.14,.047)*(1.-smoothstep(f.delta,.274,.442));
+        const hit=1.-smoothstep(abs(f.delta),.017,.11);
         for(let level=0;level<levels;level++){
-          const lift=level/(levels-1),arm=boom(f,lift);
+          const lift=offset(level),arm=boom(f,lift);
+          const rise=max(0,lift),pull=max(0,-lift);
+          const heightCost=rise*rise*(.74+9.5*near)+pull*pull*(1.16+1.74*near);
           for(let j=0;j<bands;j++){
             const bias=(j-middle)*interval,id=level*bands+j;
             viewpoint(eye,p,arm,f.angle*sign+bias);
@@ -6850,7 +7470,14 @@ function makeReplay(){
                 if(value<cost){prev=from;cost=value;}
               }
             }
-            next[id]=cost+bias*bias*(1.+2.6*near)+lift*lift*(.74+9.5*near)+blocked*(12+720*blocked);
+            // During the first downstroke a high or trailing camera can
+            // put the primary feathers between the lens and the talons.
+            const behind=max(0,1.97-abs(f.angle*sign+bias+turn));
+            const bank=hit?max(0,world.footing(eye.x,eye.z,sample).y+.32-eye.y)/arm.radius:0;
+            const stone=obstruction(aim,f);
+            const occlusion=stone*(115.+730.*stone)+stroke*(behind*behind*27+rise*rise*19)
+              +hit*(behind*behind*68+rise*rise*72+bank*bank*112);
+            next[id]=cost+bias*bias*(1.+2.6*near)+heightCost+occlusion+blocked*(1270+62500*blocked);
             link[i*size+id]=prev;
           }
         }
@@ -6863,7 +7490,7 @@ function makeReplay(){
       let id=last.indexOf(score);
       for(let i=n-1;i>=0;i--){
         rotation[i]=(id%bands-middle)*interval;
-        elevation[i]=Math.floor(id/bands)/(levels-1);
+        elevation[i]=offset(Math.floor(id/bands));
         id=link[i*size+id];
       }
       const smooth=route=>{
@@ -6881,20 +7508,24 @@ function makeReplay(){
     const p=player.p,f=field(index),{delta,near}=f;
     const t=index/spacing,i=Math.floor(t);
     const value=curve=>lerp(curve[i],curve[min(i+1,curve.length-1)],t-i);
-    viewpoint(camera.position,p,boom(f,value(path.lift)),path.sign*f.angle+value(path.turn));
-    const floor=world.surface(camera.position.x,camera.position.z,sample);
+    const arm=boom(f,value(path.lift));
+    viewpoint(camera.position,p,arm,path.sign*f.angle+value(path.turn));
+    const floor=world.footing(camera.position.x,camera.position.z,sample);
     camera.position.y=max(camera.position.y,max(0,floor.y)+.32);
     cameraTarget.copy(p);
     cameraTarget.addScaledVector(ahead,.42*(1.-smoothstep(delta,-.21,.025)));
     cameraTarget.y+=.085-.35*(1.-smoothstep(delta,-.86,-.053))+.031*near;
     if(player.dive){
       const q=player.dive.target;
-      const align=(1.-smoothstep(q.p.distanceTo(p),1.,3.1))*.38*smoothstep(-delta,.002,.073);
+      const align=(1.-smoothstep(q.p.distanceTo(p),1.,3.1))*(reduced()?.45:.38)*smoothstep(-delta,.002,.073);
       cameraTarget.lerp(q.p,align);
       cameraTarget.y+=align*.13;
     }
     camera.up.copy(Y);camera.lookAt(cameraTarget);
-    camera.fov=lerp(48,38.5,near);
+    // A steady wider lens keeps a steep approach in frame without
+    // a compensating zoom when reduced motion is selected.
+    const lens=reduced()?52:lerp(48,38.5,near);
+    camera.fov=2*Math.atan(Math.tan(lens*RAD*.5)/arm.scale)/RAD;
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     world.focusDistance=camera.position.distanceTo(p);
     world.blur=.18+.34*near;
