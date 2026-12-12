@@ -1016,6 +1016,8 @@ uniform sampler2D uMovingDepth;
 uniform mat4 uMovingVP;
 uniform float uMovingLight;
 float saturate(float x){return clamp(x,0.,1.);}
+// The soil grid stores world origin at the centre of pixel (512,512).
+vec2 soilUV(vec2 p){return (p+256.)/512.+.5/vec2(textureSize(uOcclusion,0));}
 float noiseAt(vec2 x){return texture2D(uNoise,x).r;}
 float randAt(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);
@@ -1317,7 +1319,7 @@ void main(){
   vec3 tangent=normalize(cross(n,vec3(0.,0.,1.)));
   vec3 detailNormal=normalize(n*max(.38,normalTS.z)+(tangent*normalTS.x+cross(n,tangent)*normalTS.y)*.64);
   n=normalize(mix(n,detailNormal,.8*(1.-smoothstep(6.,69.,dist))));
-  vec2 uv=(p+vec2(256.))/512.;
+  vec2 uv=soilUV(p);
   vec3 ao=texture2D(uOcclusion,clamp(uv,.001,.999)).rgb;
   ao=mix(ao,vec3(1.,1.,0.),smoothstep(241.,256.,max(abs(p.x),abs(p.y))));
   float path=1.-smoothstep(.36,.89,ao.g+.24*(detail.g-.39)+.11*(v.y-.35));
@@ -3585,6 +3587,47 @@ void main(){
   gl_FragColor=vec4(foggy(lit,vP),1.);
 }
 `;
+// Fit the rigid scan to the ground under the bark on either side of the
+// bend. The twig underneath the broken fork can sink into the soil.
+function settleDeadfall(ctx,geometry,rows){
+  const points=geometry.attributes.position.array,soil={fit:true},supports=[];
+  for(let k=0;k<points.length;k+=3){
+    const x=points[k],y=points[k+1];
+    if((x>=-1.17&&x<-.48&&y<.2)||(x>=.9&&y<.39))supports.push(x,y,points[k+2]);
+  }
+  for(let i=0;i<rows.length;i+=10){
+    const x=rows[i],z=rows[i+2],s=rows[i+3],yaw=rows[i+4],stretch=rows[i+5];
+    const c=cos(yaw),d=-sin(yaw);
+    let pitch=Math.atan(c*rows[i+8]+d*rows[i+9])-.1;
+    let base,tip,left,right;
+    // At each end find the first point to touch the ground. Its change
+    // in clearance per radian also depends on the slope under that point.
+    for(let pass=0;pass<4;pass++){
+      const a=cos(pitch),b=sin(pitch);
+      base=tip=-Infinity;
+      for(let k=0;k<supports.length;k+=3){
+        const u=supports[k],v=supports[k+1]*stretch,w=supports[k+2]*s;
+        const along=(u*a-v*b)*s,rise=(u*b+v*a)*s;
+        ctx.surface(x+c*along-d*w,z+d*along+c*w,soil);
+        const h=soil.y-rise;
+        if(u<0){
+          if(h>base){base=h;left=along+rise*(c*soil.dx+d*soil.dz);}
+        }else if(h>tip){tip=h;right=along+rise*(c*soil.dx+d*soil.dz);}
+      }
+      if(abs(tip-base)<.001||pass===3)break;
+      pitch+=clamp((tip-base)/max(s,right-left),-.34,.34);
+    }
+    rows[i+1]=min(base,tip)-s*(ctx.snow?.053:.024);
+    const slope=Math.tan(pitch);
+    rows[i+8]=slope*c;rows[i+9]=slope*d;
+    // The footprint on a steep bank shortens as the log pitches.
+    for(let k=-3;k<=3;k++){
+      const along=s*(k*.55*cos(pitch)-.16*sin(pitch));
+      ctx.splat(x+c*along,z+d*along,s*.94,.89);
+    }
+  }
+}
+
 // Share the top surface of the scanned rocks and logs between prey feet,
 // diving talons and the low camera. Resolve only the objects a flight
 // actually visits. Away from those objects we use the original terrain.
@@ -3820,12 +3863,7 @@ function forestFloor(ctx){
     if(cover<.15&&rng()>.13)continue;
     if(rng()<.08&&cover>.25){
       const yaw=rng()*TAU,s=.53+rng()*.64;
-      const dx=cos(yaw),dz=-sin(yaw),r=1.5*s;
-      const y=ctx.surface(x+dx*r,z+dz*r,{}).y;
-      const base=ctx.surface(x-dx*r,z-dz*r,{}).y;
-      const slope=(y-base)/(2*r);
-      logs.push(x,(y+base)*.5+s*.093,z,s,yaw,.92,.89+rng()*.29,1,slope*dx,slope*dz);
-      for(let k=-2;k<=2;k++)ctx.splat(x+s*k*.72*cos(yaw),z-s*k*.72*sin(yaw),s*1.22,.76);
+      logs.push(x,srf.y,z,s,yaw,.92,.89+rng()*.29,1,srf.dx,srf.dz);
     }else if(rng()<.68){
       const radius=(.12+rng()**2*.87)*(cover+.33);
       rock(x,z,radius,0);
@@ -3865,6 +3903,7 @@ function forestFloor(ctx){
     const geo=l.shape||readModel('world/'+l.name);
     l.rows=new Float32Array(l.rows);
     l.stride=l.fit?10:8;
+    if(l.name==='log')settleDeadfall(ctx,geo,l.rows);
     if(l.fit)register(geo,l.rows,l.stride);
     const mesh=addInstances(geo,l.mat,new Float32Array(l.rows.length),l.stride,
       l.fit?[...attrs,['grade',2]]:attrs,0);
@@ -4193,7 +4232,7 @@ void main(){
     vec3 warm=vec3(1.24,.573,.169)*lamp*falloff;
     c+=warm*albedo*(.41+1.34*max(0.,facing));
   }
-  vec2 uv=(vP.xz+256.)/512.;
+  vec2 uv=soilUV(vP.xz);
   vec3 ground=texture2D(uOcclusion,uv).rgb;
   c+=vec3(.42,.185,.056)*ground.b*(.17+uNight*.57)*max(.15,.78-n.y);
   gl_FragColor=vec4(foggy(c,vP),1.);
@@ -4741,7 +4780,17 @@ function makeWorld(id) {
     // the next draw. A window resize may need that memory first.
     if(state==='paused'||state==='help'||state==='options')ctx.releaseFrame();
   };
-  ctx.releaseFrame=()=>{post?.releaseFrame();mirror?.dispose();};
+  ctx.releaseFrame=()=>{
+    post?.releaseFrame();mirror?.dispose();
+    shadow?.release();local?.release();
+    // These maps already have device-ready mip levels in main memory.
+    // Let the compositor use the GPU copies' space during resize. Keep the
+    // decoded WebP maps in place to avoid decoding them again on resume.
+    if(settings.quality==='ultra'){
+      for(const {map} of worldTextures.values())if(map.isCompressedTexture)map.dispose();
+    }
+    renderer.getContext().flush();
+  };
   ctx.release=()=>{
     releaseTextures(worldTextures);
     const geometries=new Set(),materials=new Set();
@@ -4781,12 +4830,13 @@ function makeMovingShadow(ctx){
       stage.add(mesh);draws.push({caster,mesh});
     }
   }
+  function release(){
+    target?.dispose();target=null;
+    u.uMovingDepth.value=null;u.uMovingLight.value=0;
+  }
   function render(){
-    u.uMovingLight.value=+(settings.quality==='ultra');
-    if(!u.uMovingLight.value){
-      if(target){target.dispose();target=null;u.uMovingDepth.value=null;}
-      return;
-    }
+    if(settings.quality!=='ultra')return release();
+    u.uMovingLight.value=1;
     if(!target)init();
     const bird=u.uBird.value;
     sunCam.position.copy(bird).addScaledVector(u.uLight.value,24);
@@ -4799,7 +4849,7 @@ function makeMovingShadow(ctx){
     }
     renderer.setRenderTarget(target);renderer.render(stage,sunCam);renderer.setRenderTarget(null);
   }
-  return {render,dispose:()=>{target?.dispose();for(const m of materials.values())m.dispose();}};
+  return {render,release,dispose:()=>{release();for(const m of materials.values())m.dispose();}};
 }
 // The distant sun and moon illuminate the same valley. The shared depth map is
 // rendered when the trees are placed, never rebuilt on every wingbeat.
@@ -4840,7 +4890,11 @@ function makeShadow(ctx){
     ctx.shared.uShadow.value=depth;ctx.shared.uShadowGain.value=1;
     fresh=true;
   }
-  return {render,invalidate:()=>fresh=false,dispose:()=>{depth?.dispose();for(const m of cache.values())m.dispose();}};
+  function release(){
+    depth?.dispose();depth=null;fresh=false;
+    ctx.shared.uShadow.value=null;ctx.shared.uShadowGain.value=0;
+  }
+  return {render,release,invalidate:()=>fresh=false,dispose:()=>{release();for(const m of cache.values())m.dispose();}};
 }
 
 
@@ -7615,7 +7669,7 @@ function fullscreen() {
     // Submit deletions before asking it to change display size, then
     // redraw at the new size. The timeout also covers a host with no
     // fullscreen support or a display that is already the same size.
-    world.releaseFrame();renderer.getContext().flush();
+    world.releaseFrame();
     clearTimeout(displayChange);
     displayChange=setTimeout(finishDisplayChange,320);
     invalidate();
