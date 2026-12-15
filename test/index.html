@@ -17,7 +17,7 @@
         color: #f3efe6;
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-D4YQks5H.js"></script>
+    <script type="module" crossorigin src="./assets/index-CL_9Exwc.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CED6Tkur.css">
   <meta name="robots" content="noindex"><style>/* The backdrop is a frame from the valley, included only in the test site. */
 #updates {
@@ -172,6 +172,30 @@
     margin-top: 14px;
   }
 }
+@media (max-width: 370px) and (min-height: 485px) {
+  #updates {
+    --gutter: 16px;
+    margin-bottom: max(15px, env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+  }
+  #updates header {
+    padding-top: 14px;
+  }
+  #updates h2 {
+    font-size: 26px;
+    margin: 4px 0 11px;
+  }
+  #changes {
+    font-size: 13px;
+    gap: 7px;
+    line-height: 1.42;
+    padding-right: 0;
+  }
+  #updates form {
+    margin-top: 11px;
+    padding: 4px 0 5px;
+  }
+}
 @media (max-height: 484px) {
   #updates {
     margin: auto max(4vw, env(safe-area-inset-right)) auto auto;
@@ -238,7 +262,8 @@
     <input type="file" id="load" accept=".json,application/json" hidden />
   <dialog id="updates" aria-labelledby="updates-title" aria-describedby="changes">
     <header><p>Noctua · Test flight</p><h2 id="updates-title">What’s new</h2></header>
-    <ul class="changes" id="changes" role="list" tabindex="0"><li data-release="5">The flight lesson gives you time to bank, flap and glide before suggesting a perch.</li>
+    <ul class="changes" id="changes" role="list" tabindex="0"><li data-release="6">Smoother takeoffs and fewer pauses as you feed the owlets.</li>
+<li data-release="5">The flight lesson gives you time to bank, flap and glide before suggesting a perch.</li>
 <li data-release="4">Courtship starts the morning after your first meal. You can call as soon as you wake.</li>
 <li data-release="3">Prey swings in your talons as you bank and settles when you land.</li>
 <li data-release="2">Music stays with you for the whole river flight.</li>
