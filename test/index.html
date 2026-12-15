@@ -17,9 +17,184 @@
         color: #f3efe6;
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-Dyu3kdTm.js"></script>
+    <script type="module" crossorigin src="./assets/index-C24fD9a_.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CED6Tkur.css">
-  <meta name="robots" content="noindex"></head>
+  <meta name="robots" content="noindex"><style>/* The backdrop is a frame from the valley, included only in the test site. */
+#updates {
+  --gutter: clamp(22px, 3.2vw, 34px);
+  inset: 0;
+  margin: auto;
+  width: min(416px, calc(100% - 32px));
+  height: fit-content;
+  max-height: calc(100% - 32px);
+  max-height: calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 0 var(--gutter);
+  border: 1px solid #c9d8c92e;
+  border-radius: 6px;
+  background: linear-gradient(114deg, #18211ff7, #111917fb);
+  box-shadow: 0 18px 64px #02080652;
+  text-align: left;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#updates[open] {
+  display: flex;
+  flex-direction: column;
+}
+#updates::backdrop {
+  background:
+    linear-gradient(90deg, #0c11102b, #0b110f52 78%),
+    #17211e url('./assets/roost.webp') center / cover no-repeat;
+  backdrop-filter: none;
+}
+@media (min-width: 810px) and (min-aspect-ratio: 6/5) {
+  #updates {
+    margin-right: clamp(36px, 10vw, 200px);
+  }
+}
+#updates header {
+  flex: none;
+  padding-top: 28px;
+}
+#updates header p {
+  font-size: 10px;
+  font-weight: 515;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+#updates h2 {
+  margin: 5px 0 17px;
+  font: 370 35px/1.12 var(--font);
+  letter-spacing: -0.035em;
+}
+.changes {
+  display: grid;
+  gap: 11px;
+  padding: 0 5px 0 0;
+  margin: 0;
+  list-style: none;
+  color: #e2e6db;
+  font:
+    390 14px/1.49 Inter,
+    sans-serif;
+}
+.changes li {
+  position: relative;
+  padding-left: 16px;
+}
+.changes li::before {
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  content: '';
+}
+#changes {
+  min-height: 40px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+#updates form {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding: 7px 0 11px;
+}
+#updates button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 10px 0 12px;
+  border-radius: 3px;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 520;
+}
+#updates button:focus-visible {
+  background: #dac49e0d;
+  outline: 1px solid #dac49e80;
+  outline-offset: -1px;
+}
+#updates button:hover {
+  color: white;
+}
+#changes:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
+}
+#pause .changes {
+  padding: 0 4px 20px 0;
+}
+#pause a.text-btn {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+#pause a.text-btn:hover {
+  color: var(--ivory);
+}
+#pause a.text-btn + details {
+  margin-top: 18px;
+}
+@media (max-aspect-ratio: 6/5) {
+  #updates {
+    margin-bottom: max(env(safe-area-inset-bottom), min(5vh, 42px));
+  }
+  #updates::backdrop {
+    background-position: 27% center;
+  }
+}
+@media (max-width: 540px) {
+  #updates {
+    --gutter: 21px;
+  }
+  #updates header {
+    padding-top: 20px;
+  }
+  #updates h2 {
+    font-size: 30px;
+    margin-bottom: 13px;
+  }
+  #changes {
+    font-size: 13.5px;
+    gap: 9px;
+  }
+  #updates form {
+    padding: 6px 0 7px;
+    margin-top: 14px;
+  }
+}
+@media (max-height: 484px) {
+  #updates {
+    margin: auto max(4vw, env(safe-area-inset-right)) auto auto;
+    width: min(355px, calc(100% - 36px));
+    --gutter: 18px;
+  }
+  #changes {
+    font-size: 13px;
+    gap: 7px;
+  }
+  #updates header {
+    padding-top: 15px;
+  }
+  #updates h2 {
+    font-size: 27px;
+    margin: 3px 0 11px;
+  }
+  #updates form {
+    margin-top: 12px;
+    padding: 1px 0 3px;
+  }
+}
+</style></head>
   <body>
     <main id="field" aria-label="Noctua">
       <canvas
@@ -61,5 +236,16 @@
     </main>
     <dialog id="pause" aria-label="Pause menu"></dialog>
     <input type="file" id="load" accept=".json,application/json" hidden />
-  </body>
+  <dialog id="updates" aria-labelledby="updates-title" aria-describedby="changes">
+    <header><p>Noctua · Test flight</p><h2 id="updates-title">What’s new</h2></header>
+    <ul class="changes" id="changes" role="list" tabindex="0"><li data-release="4">Courtship starts the morning after your first meal. You can call as soon as you wake.</li>
+<li data-release="3">Prey swings in your talons as you bank and settles when you land.</li>
+<li data-release="2">Music stays with you for the whole river flight.</li>
+<li data-release="1">Flight practice comes before hunting. You can turn freely at the nest again.</li></ul>
+    <form method="dialog">
+      <button type="submit" autofocus>Continue
+        <svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><path d="M1 8h20M14 1l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </form>
+  </dialog></body>
 </html>
