@@ -1,0 +1,279 @@
+# Noctua field references and credits
+
+## Animal and habitat
+
+The playable owl is modeled on a great horned owl (_Bubo virginianus_). Its broad wings, ear tufts, yellow eyes and white throat follow the [Cornell Lab identification guide](https://www.allaboutbirds.org/guide/Great_Horned_Owl/id). The adult's modeled wingspan of 1.34 m and mass of 1.37 kg are individual values chosen within the published ranges.
+
+The fictional valley places open hunting ground beside woodland and a river. Perch hunting, the dusk start, a reused stick nest and a diet including small rodents and rabbits draw on the [Cornell Lab life history](https://www.allaboutbirds.org/guide/Great_Horned_Owl/lifehistory). The call and higher-pitched answer reflect the exchange of territorial calls described in the [Cornell Lab sound guide](https://www.allaboutbirds.org/guide/Great_Horned_Owl/sounds).
+
+The [US Forest Service species review](https://research.fs.usda.gov/feis/species-reviews/buvi) and [Audubon field guide](https://www.audubon.org/field-guide/bird/great-horned-owl) describe young exploring branches before learning to fly, followed by a period of parental care. The [International Owl Center age chart](https://www.internationalowlcenter.org/uploads/1/0/3/1/103197186/great_horned_owl_age_chart.pdf) and [Cornell Lab nest observations](https://www.allaboutbirds.org/news/bird-cams-faq-great-horned-owl-nest/) informed the transition from down to flight feathers, including the face, feet, ear tufts and wing development. The photographs serve as references only. The [Vancouver Audubon field account](https://vancouveraudubon.org/wp-content/uploads/2023/03/flywayapril2023-1.pdf#page=9) describes young owls using their feet and wings to climb.
+
+The [Lake County Forest Preserves nest camera notes](https://www.lcfpd.org/nature-cam/) describe the male’s calling posture and white throat patch. Both birds in the simulation use the same flight solver. A larger female replies from the upper fork. The river circuit, alternating leads and time flown in formation are a fictional courtship sequence. Following a heading for a particular number of seconds has no biological significance.
+
+The female covers the clutch, receives food and broods the chicks. Staggered hatching, the egg tooth, closed eyelids and changes in down are based on the [Cornell Lab nest FAQ](https://www.allaboutbirds.org/news/bird-cams-faq-great-horned-owl-nest/), the [Wildflower Center hatch observations](https://www.allaboutbirds.org/cams/owlets-hatch-at-the-wildflower-center-great-horned-owl-nest/) and the [nest camera timeline](https://www.allaboutbirds.org/cams/great-horned-owl-cam-timeline/). The story skips several weeks before showing the end of incubation. The shell opens in seconds on screen. The second chick hatches the following morning, even if a meal was missed.
+
+## Watching the birds
+
+For the opening of the shell I followed [Robert E. Fuller’s close recording of a tawny owl hatching](https://www.youtube.com/watch?v=5oTRLJ_q5Sg&t=20s), particularly the repeated pushes, the little wing slipping over the rim and the weight of the head after release. This is a different owl species. For great horned owls, the Cornell Lab’s Wildflower Center cameras show [the first hole and moving bill](https://www.youtube.com/watch?v=PuCzulu9vm4&t=25s) and [a new owlet next to the second egg](https://www.youtube.com/watch?v=RYtjwOODjik). The scene compresses the long rests. The second morning begins partway through another hatch. Each shot uses the same timing for the chick, membrane, shell fragments, nest lining and sound.
+
+[Texas Backyard Wildlife’s head turns](https://www.youtube.com/watch?v=KhLsdWzJcxc&t=100s) and [Birdy Photography’s daylight calls](https://www.youtube.com/watch?v=6zPCSj6JWaA) informed the overlap at the neck and the white throat display. I compared the flight posture with [Mark Glenshaw’s great horned owl in flight](https://www.youtube.com/watch?v=e2RB5QSg7TE) and [a second pass at Forest Park](https://www.youtube.com/watch?v=X1Q6fJ9_YBg). [Slow motion of a larger eagle owl landing](https://www.youtube.com/watch?v=rUkytRPIJNs&t=33s) helped separate the movements of the wrist, flight feathers and feet. The videos are motion references only. All the rendered frames come from the game.
+
+In faster growth mode a well-fed brooding night after the hatches advances the chicks by eight developmental days. A lean night adds six. After brooding, each bird gains up to one day per valley day and up to five more days at dawn according to food and condition. In calendar mode development advances by at most one day per day. Branching at day 34, short flights at 61, unaided hunting at 96 and dispersal at 126 are choices for this family. Actual development varies. The earlier simulation began at days 22 and 20. Existing records from that version keep their ages.
+
+## What the model approximates
+
+- The flight solver advances at 120 Hz. It integrates airspeed, heading and flight path using lift, induced and profile drag, thrust, gravity and bank angle. Wind moves the air mass over the ground. Loaded and wet birds use the same solver with changed mass, drag and available power. The coefficients, beat timing and stamina model are tuned for interactive handling. They have no flight-test calibration.
+- Wing joints and feather layers are animated from that state. Three neck controls distribute the turn beneath the face. Overlapping feather surfaces fold and lag as the head turns, the throat expands or the shoulder lifts. Each wing has ten individually flexing primary feathers, layered coverts and a separate alula. The simulator uses a single center of mass and a shared leg pose for the feet and the catch test. It does not resolve airflow around each feather, contact with individual twigs or grip by each toe.
+- The simulated terrain extends beyond the playable 216 m radius. Near the boundary, the owl banks back toward the valley. The topographic map and navigation system use the same elevation field as the renderer.
+- Rustles retain a recent position. The birds' and mammals' movements, hearing ranges, energy budgets, reaction distances and hunting outcomes are game models. Spatial audio uses the browser's headphone response where available. Low-light adaptation changes exposure and color for a human observer.
+- A fledgling can chase a released mouse or vole in a short practice sequence. An unaided hunt uses a free-moving prey animal. A failed strike leaves the bird hungry. Practice reduces its reliance on the parent. The game simplifies storage into portions and limits feeding from that supply to the nest.
+- The alarm schedule and the results of guarding, calling or missing a visit are gameplay choices. A raccoon may take food, a fox can approach a grounded owlet, crows mob the tree, and another owl may call from a neighboring post. A young owl can be hungry, weakened or frightened and can recover. The loss of the adult female is a scripted, non-graphic story event, independent of the alarm schedule and the player’s performance. The surviving parent’s ability to raise both chicks alone is a playable scenario.
+- Field portraits render the same two 3D birds at their recorded age and condition. Matched lighting and poses make changes easier to compare. The clutch and very small chicks use a closer view to keep them visible. The record keeps the first morning and up to 159 later mornings.
+- The adult call, reply and crow caws use recordings. A neighboring owl can be visible during a territorial encounter. Insects, water and rain are field recordings. Wind, wingbeats, claws, bill snaps, the two begging voices and small animal rustles are synthesized. The [Cornell Lab sound guide](https://www.allaboutbirds.org/guide/Great_Horned_Owl/sounds) informed the character of the calls.
+- [Jonathon Jongsma’s recording of a juvenile, XC499998](https://commons.wikimedia.org/wiki/File:Bubo_virginianus_-_Great_Horned_Owl_XC499998.mp3) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) served as a timing and pitch reference. The game generates the young owls’ voices with filtered noise and oscillators. It includes no samples from that recording.
+
+## Geometry and textures
+
+The clutch, cracked shell caps, curled grass, hatchlings, loose down, drifting feather and distant figure are generated from original geometry in the renderer. The two parents use the same underlying adult model with different proportions, feather colors, animation timing and gaze. The hatch and loss scenes run separate copies of the game world. No footage of birds in distress is used.
+
+Grab3D publishes the [owl](https://grab3d.com/models/animals/owl/), [rabbit](https://grab3d.com/models/animals/rabbit/), [fox](https://grab3d.com/models/animals/fox/), [crow](https://grab3d.com/models/animals/crow/) and [rat](https://grab3d.com/models/animals/rat/) base meshes and maps under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The asset pipeline reduces and repacks the geometry. The game adds the skeletons, eye surfaces, down, feather filaments, curved flight feathers, articulated wings and tails. The juvenile uses a re-proportioned owl mesh with its own down texture, individually rooted filaments, a rounded crown and articulated head, feet, ear tufts and wings. The vole and deer mouse use different proportions of the rodent mesh. The young cottontail uses a scaled rabbit.
+
+The [raccoon mesh and maps from Mint](https://mint.gg/free-3d-models/raccoon) are [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The game adds a distance-driven climbing gait, fur, facial markings and eye reflections. The fox has an articulated neck, legs, ears and tail. The crows use separate feathered wings. The nest lining, bark flakes, loose feathers and supporting branches are generated in the game.
+
+The following assets come from [Poly Haven under CC0](https://polyhaven.com/license). The preparation tools extract geometry, produce simplified meshes, sample foliage and convert the sky and surface textures.
+
+- [Belfast Sunset Pure Sky](https://polyhaven.com/a/belfast_sunset_puresky) supplies the upper hemisphere of the sky.
+- [Dead tree trunk](https://polyhaven.com/a/dead_tree_trunk), [tree stump](https://polyhaven.com/a/tree_stump_01), [mossy rocks](https://polyhaven.com/a/rock_moss_set_01), [brown bark](https://polyhaven.com/a/bark_brown_02) and [rough wood](https://polyhaven.com/a/rough_wood) supply the roost, bark, stones and weathered posts.
+- [Fir tree](https://polyhaven.com/a/fir_tree_01), [fir sapling](https://polyhaven.com/a/fir_sapling_medium), [small tree](https://polyhaven.com/a/tree_small_02), [shrub 02](https://polyhaven.com/a/shrub_02), [shrub 03](https://polyhaven.com/a/shrub_03), [fern](https://polyhaven.com/a/fern_02) and [medium grass](https://polyhaven.com/a/grass_medium_01) supply the forest and undergrowth.
+- [Grass ground](https://polyhaven.com/a/grass_ground), [forest ground](https://polyhaven.com/a/forest_ground_04) and [aerial grass and rock](https://polyhaven.com/a/aerial_grass_rock) supply ground detail.
+
+## Audio
+
+The three short musical phrases in the game are original. The game synthesizes the bowed and struck notes, eggshell taps, chick peeps, impact sound, echoes and water response in Web Audio. The [International Owl Center’s great horned owl recordings and call descriptions](https://www.internationalowlcenter.org/ghovocalizations.html) informed the differences between close food calls, hoots and warnings. The game varies phrasing, pitch, level and pacing and moves the throat in time with the recorded syllables.
+
+The trailer follows the valley, the flight together and the young owls’ first flight with one continuous arrangement of those themes. Its piano, strings, flute and harp use [Versilian Studios’ VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/), [CC0](https://github.com/sgossner/VSCO-2-CE). Only the offline film editor uses the sampled instruments. The other edits keep the game’s music timing, including the silence after the loss. The films have optional English sound captions.
+
+- Craig Smith, [R01-27-Great Horned Owl Hoot.wav](https://freesound.org/people/craigsmith/sounds/479588/), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The game uses two short, filtered sections of this recording and pitches the answer slightly higher.
+- CHallSmith, [great horned owl recording 870590](https://freesound.org/people/CHallSmith/sounds/870590/), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Eighteen extracts preserve distinct calls, short cries and the spaces between syllables. The game filters the recording and selects phrases by caller and situation.
+- TheKingOfGeeks360, [American crow recording](https://freesound.org/people/TheKingOfGeeks360/sounds/844570/), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The game filters the call, adjusts its level and plays it from the moving flock.
+- US National Park Service, [Natural Sounds Gallery](https://www.nps.gov/subjects/sound/gallery.htm), public domain. The ambient tracks use [crickets](https://www.nps.gov/subjects/sound/sounds-crickets.htm), [rain](https://www.nps.gov/subjects/sound/sounds-rain.htm) and [stream](https://www.nps.gov/subjects/sound/sounds-stream.htm). The preparation tool normalizes levels and the sound engine crossfades the loops.
+
+## Runtime
+
+Three.js is distributed under the MIT license. Inter and Source Serif 4 are distributed under the SIL Open Font License. Their notices are included in `dist/licenses.txt` and in the portable HTML file. No network requests are needed during offline play.
+
+
+three
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+@fontsource-variable/inter
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+@fontsource-variable/source-serif-4
+Google Inc.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
