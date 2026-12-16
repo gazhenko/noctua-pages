@@ -30,6 +30,8 @@ In faster growth mode a well-fed brooding night after the hatches advances the c
 
 For the red-tailed hawk encounter, the [Presidio nest camera report](https://www.nps.gov/articles/plot-twist-in-the-presidio.htm) documents a great horned owl and a red-tail occupying the same fork. [Cornell’s identification guide](https://www.allaboutbirds.org/guide/Red-tailed_Hawk/id) and [HawkWatch International](https://hawkwatch.org/raptor-id/raptor-id-fact-sheets/red-tailed-hawk/) informed the broad wings, patagial marks, belly band and adult tail. The model, route, defensive passes and responses are original. The timing and number of successful challenges are gameplay choices.
 
+The close pass uses an elbow bend and a backward sweep of the outer flight feathers. [Slow motion of a spotted eagle owl](https://www.youtube.com/watch?v=gD3_0Ue6uJs) illustrates a tight gap. [A flight study with a budgerigar](https://pmc.ncbi.nlm.nih.gov/articles/PMC8355674/) describes different ways of interrupting the wingbeat. The timing and left–right balance in Noctua are animation choices for the great horned owl.
+
 ## What the model approximates
 
 - The flight solver advances at 120 Hz. It integrates airspeed, heading and flight path using lift, induced and profile drag, thrust, gravity and bank angle. Wind moves the air mass over the ground. Loaded and wet birds use the same solver with changed mass, drag and available power. The coefficients, beat timing and stamina model are tuned for interactive handling. They have no flight-test calibration.
