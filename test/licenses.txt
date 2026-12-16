@@ -43,6 +43,8 @@ For the red-tailed hawk encounter, the [Presidio nest camera report](https://www
 - The adult call, reply and crow caws use recordings. A neighboring owl can be visible during a territorial encounter. Insects, water and rain are field recordings. Wind, wingbeats, claws, bill snaps, the two begging voices and small animal rustles are synthesized. The [Cornell Lab sound guide](https://www.allaboutbirds.org/guide/Great_Horned_Owl/sounds) informed the character of the calls.
 - [Jonathon Jongsma’s recording of a juvenile, XC499998](https://commons.wikimedia.org/wiki/File:Bubo_virginianus_-_Great_Horned_Owl_XC499998.mp3) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) served as a timing and pitch reference. The game generates the young owls’ voices with filtered noise and oscillators. It includes no samples from that recording.
 
+The weather and calendar are compressed for play. A gust precedes rain, each shelter admits a different fraction of the shower, and a bird can shake off water after landing. The shade of the grass, the growth of seed heads and the first yellow aspen crowns follow the age of the brood. Both growth settings and a resumed game use that same measure of time.
+
 ## Geometry and textures
 
 The clutch, cracked shell caps, curled grass, hatchlings, loose down, drifting feather and distant figure are generated from original geometry in the renderer. The two parents use the same underlying adult model with different proportions, feather colors, animation timing and gaze. The hatch and loss scenes run separate copies of the game world. No footage of birds in distress is used.
