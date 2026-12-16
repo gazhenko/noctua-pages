@@ -79,6 +79,17 @@
     390 14px/1.49 Inter,
     sans-serif;
 }
+.changes a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.changes a:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+.changes a:hover {
+  color: var(--ivory);
+}
 .changes li {
   position: relative;
   padding-left: 16px;
@@ -262,7 +273,8 @@
     <input type="file" id="load" accept=".json,application/json" hidden />
   <dialog id="updates" aria-labelledby="updates-title" aria-describedby="changes">
     <header><p>Noctua · Test flight</p><h2 id="updates-title">What’s new</h2></header>
-    <ul class="changes" id="changes" role="list" tabindex="0"><li data-release="41">Listen for the younger owlet or a rustle in the snow. The camera now looks around nearby trunks.</li><li data-release="41">Watch the rival take off at Upper meadow. During the great storm, rain obscures the river and its banks together.</li>
+    <ul class="changes" id="changes" role="list" tabindex="0"><li data-release="42"><a href="./calls/" target="_blank" rel="noopener" title="Open the listening guide in a new tab">Listen to the owls</a> in 15 recordings from courtship through the last flight. Includes story spoilers.</li>
+<li data-release="41">Listen for the younger owlet or a rustle in the snow. The camera now looks around nearby trunks.</li><li data-release="41">Watch the rival take off at Upper meadow. During the great storm, rain obscures the river and its banks together.</li>
 <li data-release="40">The first hunt starts on clear ground. Animals run around the stones by the river, so you can see the catch under your feet.</li><li data-release="40">The view turns more gently toward a new sound. At North ridge, watch the tracks disappear as you brace against the wind.</li><li data-release="40">Riverside Pine no longer blocks the view across the river in The Last Call.</li>
 <li data-release="39">Rocky Outcrop has a new stone face, roots in the cracks and snow on the ledges in winter.</li><li data-release="39">You can see both owls on patrol even if you take off late. Branches clear the view when you listen for prey.</li><li data-release="39">On long climbs you can catch your breath and take off again with your catch.</li>
 <li data-release="38">Try Fresh catch and watch the tail trail behind the bill as the owl lifts its head to swallow.</li><li data-release="38">For a larger catch the owl braces with both feet and takes three portions. What’s left can roll off a fence post.</li>
