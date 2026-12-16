@@ -22,6 +22,14 @@ The six local lists and the relative frequency of animals are choices for this f
 
 The smaller animals use variants of the rat mesh and the two lagomorphs use the rabbit mesh credited below. Muzzle, ear, foot, tail and coat changes share a bind pose between the live animals and the suspended catches. The journal poses each animal in a separate light. Rarity and the distances at which an owl hears prey are gameplay approximations.
 
+## Seasons in the valley
+
+The valley follows the care of the family. Its year compresses multiple biological timescales into a single story. The calendar, late family reunion and continued care into winter are narrative choices. These events do not describe a typical year of dependency in a wild great horned owl family.
+
+The [USGS account of snowmelt and streamflow](https://water.usgs.gov/vizlab/snow-to-flow/index.html) informed the retreating snow on the ridges and the [National Park Service aspen guide](https://www.nps.gov/romo/planyourvisit/aspen.htm) informed the mix of gold, rust and green in the groves. For the short rising flashes in the reeds, see the big dipper firefly in [Kansas State University's firefly survey](https://entomology.k-state.edu/doc/WesternFireflies%20March%202016a.pdf#page=5).
+
+The robin carries material to its cup and turns against the lining. The motion draws on Cornell's [nest building account](https://academy.allaboutbirds.org/a-female-american-robin-reinforces-her-nest-with-mud/) and [robin life history](https://www.allaboutbirds.org/guide/American_Robin/lifehistory). The [Canada Goose identification guide](https://www.allaboutbirds.org/guide/Canada_Goose/id) and [flight formation study](https://sora.unm.edu/sites/default/files/journals/auk/v091n03/p0494-p0506.pdf) informed the markings, flight silhouette and spacing. The bird models, nest construction and animation are original.
+
 ## Watching the birds
 
 For the opening of the shell I followed [Robert E. Fuller’s close recording of a tawny owl hatching](https://www.youtube.com/watch?v=5oTRLJ_q5Sg&t=20s), particularly the repeated pushes, the little wing slipping over the rim and the weight of the head after release. This is a different owl species. For great horned owls, the Cornell Lab’s Wildflower Center cameras show [the first hole and moving bill](https://www.youtube.com/watch?v=PuCzulu9vm4&t=25s) and [a new owlet next to the second egg](https://www.youtube.com/watch?v=RYtjwOODjik). The scene compresses the long rests. The second morning begins partway through another hatch. Each shot uses the same timing for the chick, membrane, shell fragments, nest lining and sound.
