@@ -10,7 +10,7 @@ The [US Forest Service species review](https://research.fs.usda.gov/feis/species
 
 The [Owl Research Institute](https://www.owlresearchinstitute.org/adaptations) describes the different eyelid movements in an alert blink and in sleep. The eye shader uses a separate closure for each.
 
-The optional food offering and quiet time in the fork draw on the [Stanford species account](https://web.stanford.edu/group/stanfordbirds/text/species/Great_Horned_Owl.html), which describes ritual feeding, paired calls and bill contact. The shared flight, choice of nest and timing of those actions are authored for the game.
+The courtship food offering and quiet time in the fork draw on the [Stanford species account](https://web.stanford.edu/group/stanfordbirds/text/species/Great_Horned_Owl.html), which describes ritual feeding, paired calls and bill contact. The shared flight, choice of nest and timing of those actions are authored for the game.
 
 The [Lake County Forest Preserves nest camera notes](https://www.lcfpd.org/nature-cam/) describe the male’s calling posture and white throat patch. Both birds in the simulation use the same flight solver. A larger female replies from the upper fork. The river circuit, alternating leads and time flown in formation are a fictional courtship sequence. Following a heading for a particular number of seconds has no biological significance.
 
