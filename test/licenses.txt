@@ -104,6 +104,7 @@ The [raccoon mesh and maps from Mint](https://mint.gg/free-3d-models/raccoon) ar
 The following assets come from [Poly Haven under CC0](https://polyhaven.com/license). The preparation tools extract geometry, produce simplified meshes, sample foliage and convert the sky and surface textures.
 
 - [Belfast Sunset Pure Sky](https://polyhaven.com/a/belfast_sunset_puresky) supplies the upper hemisphere of the sky.
+- [Boulder 01](https://polyhaven.com/a/boulder_01) by Rico Cilliers provides the fractured stone, colour and normals at Rocky Outcrop.
 - [Rock face 03](https://polyhaven.com/a/rock_face_03) provides the colour and surface normals of exposed rock on the ridges.
 - [Dead tree trunk](https://polyhaven.com/a/dead_tree_trunk), [tree stump](https://polyhaven.com/a/tree_stump_01), [mossy rocks](https://polyhaven.com/a/rock_moss_set_01), [brown bark](https://polyhaven.com/a/bark_brown_02) and [rough wood](https://polyhaven.com/a/rough_wood) supply the roost, bark, stones and weathered posts.
 - [Fir tree](https://polyhaven.com/a/fir_tree_01), [fir sapling](https://polyhaven.com/a/fir_sapling_medium), [small tree](https://polyhaven.com/a/tree_small_02), [shrub 02](https://polyhaven.com/a/shrub_02), [shrub 03](https://polyhaven.com/a/shrub_03), [fern](https://polyhaven.com/a/fern_02) and [medium grass](https://polyhaven.com/a/grass_medium_01) supply the forest and undergrowth.
