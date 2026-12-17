@@ -17,8 +17,8 @@
         color: #f3efe6;
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-DZlVCQmq.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Ctddrh9A.css">
+    <script type="module" crossorigin src="./assets/index-Ce_bT8tb.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D2QZpMGT.css">
   <meta name="robots" content="noindex"><style>/* The backdrop is a frame from the valley, included only in the test site. */
 #updates {
   --gutter: clamp(22px, 3.2vw, 34px);
@@ -278,6 +278,11 @@
         <aside id="season" aria-live="polite" hidden></aside>
         <div id="outcome" aria-live="polite"></div>
         <div id="senses" hidden></div>
+        <ul id="condition" hidden aria-label="Your condition">
+          <li>Health <span></span></li>
+          <li>Stamina <span></span></li>
+          <li>Hunger <span></span></li>
+        </ul>
         <div id="brood" hidden></div>
         <div id="strip"></div>
         <button id="menu" type="button" aria-label="Pause and open field guide">
@@ -287,8 +292,20 @@
         </button>
       </div>
       <div id="focus"></div>
-      <aside id="coach" aria-live="polite" aria-label="Hunting lesson" hidden></aside>
+      <aside id="coach" aria-live="polite" aria-label="Lessons" hidden></aside>
       <div id="veil"></div>
+      <section
+        id="recovery"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="lost"
+        aria-describedby="cause"
+        hidden
+      >
+        <h2 id="lost">You fell</h2>
+        <p id="cause"></p>
+        <button type="button">Try again</button>
+      </section>
       <section id="opening" role="status" aria-label="Preparing the simulation">
         <h1>Noctua</h1>
         <div id="progress"><div></div></div>
@@ -300,7 +317,8 @@
     <input type="file" id="load" accept=".json,application/json" hidden />
   <dialog id="updates" aria-labelledby="updates-title" aria-describedby="changes">
     <header><p>Noctua</p><h2 id="updates-title">What’s new</h2></header>
-    <ul class="changes" id="changes" role="list" tabindex="0"><li data-release="49">The full release notes now include game footage, stills and links to playable scenes. Find them here or in the field guide.</li>
+    <ul class="changes" id="changes" role="list" tabindex="0"><li data-release="50">First flight now pauses for each move. Explore on your own, then press the right stick or Enter when hungry to land for a practice hunt.</li><li data-release="50">Steam Deck, Xbox and DualSense prompts follow the controller you use. Change Button icons in Settings if needed.</li><li data-release="50">Prey can break sideways. Watch hunger, health and stamina, and keep a meal for yourself before a long rest.</li>
+<li data-release="49">The full release notes now include game footage, stills and links to playable scenes. Find them here or in the field guide.</li>
 <li data-release="48">Watch the young owls tuck their feet under their tails, then open their toes to meet the branch.</li><li data-release="48">In Through the aspens, fly at wing height with both youngsters before rising over the golden canopy.</li>
 <li data-release="47">At Sandy bluff, three fox kits venture out of the bank one by one.</li><li data-release="47">At Larch saddle, watch the crew follow your flight, duck under your wings and climb back into the truck.</li>
 <li data-release="46">In The unwelcome neighbor, follow both owls over the pines and watch the rival land as you approach Marsh post.</li>
