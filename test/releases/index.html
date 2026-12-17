@@ -153,9 +153,22 @@ h1 {
 }
 header p {
   font-size: 15px;
-  padding-bottom: 52px;
+  padding-bottom: 31px;
   max-width: min(49%, 51ch);
   text-wrap: pretty;
+}
+.trailer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 530;
+  padding: 8px 0;
+  margin-top: 5px;
+}
+.trailer span {
+  color: var(--muted);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
 }
 .tools {
   gap: 16px;
@@ -311,12 +324,11 @@ figcaption {
   background: #0a110fe0;
 }
 .play {
-  width: 57px;
-  height: 57px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  left: 12px;
+  bottom: 12px;
   border: 1px solid #efeada99;
 }
 .poster:hover .play,
@@ -482,14 +494,27 @@ footer {
 </style></head>
     <body id="top"><header><div class="wrap"><nav aria-label="Noctua"><a class="brand" href="../"><img src="./icon.svg" width="34" height="34" alt="">Noctua</a>
     <a href="../">Play the test build <span aria-hidden="true">↗</span></a></nav>
-    <h1>Release notes</h1><p>Browse the latest changes and footage from the game. Older entries describe the build at the time.</p></div></header>
+    <h1>Release notes</h1><p>Find a change, watch a clip or try a scene.<br><a class="trailer" href="#release-49" aria-label="Play season trailer, 2 minutes 29 seconds"><svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" aria-hidden="true"><path d="M1 1Q1 0 2 0.5L12 6.2Q13 7 12 7.8L2 13.5Q1 14 1 13Z"/></svg>Season trailer <span>2:29</span></a></p></div></header>
     <main class="wrap"><div class="tools" hidden>
     <div class="filters" role="group" aria-label="Show releases"><button data-filter="all" aria-pressed="true">All</button><button data-filter="video" aria-pressed="false">Videos</button><button data-filter="photo" aria-pressed="false">Photos</button></div>
     <label><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M13 13l5.5 5.5"/></svg><input id="search" type="search" placeholder="Search releases" aria-label="Search releases" autocomplete="off"></label>
     <span id="count" role="status"></span></div>
     <p id="empty" hidden>No releases match. <button id="reset">Clear filters</button></p>
-    <article id="release-52" data-version="52" data-type="photo" aria-labelledby="title-52">
-    <div class="kicker"><a href="#release-52" aria-label="Link to release 52">Release 52</a><time datetime="2026-12-16">Dec 16, 2026</time><b>Latest</b></div>
+    <article id="release-53" data-version="53" data-type="video" aria-labelledby="title-53">
+    <div class="kicker"><a href="#release-53" aria-label="Link to release 53">Release 53</a><time datetime="2026-12-16">Dec 16, 2026</time><b>Latest</b></div>
+    <h2 id="title-53">Talons up</h2>
+    <div class="entry"><div class="copy"><p>The owl now folds one wing, turns its feet toward the dive and opens both wings to recover.</p><p>The new clip follows the crow over the river and replays the turn at half speed.</p><p>Listen as the crow closes in. A brush with the talons makes a short scrape. A wider dodge can still send the crow away with a flutter of wings. Wait for its wings to fold, roll clear, then reach as it crosses your shoulder.</p><a href="../scenes/#scene-mob">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./talons-up.mp4" aria-label="Play video · Talons up">
+        <img loading="lazy" src="./talons-up.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:11</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="Over the river, then the same counter seen head-on at half speed."><track kind="captions" label="English" srclang="en" data-src="./talons-up.vtt"></video>
+      <figcaption>Over the river, then the same counter seen head-on at half speed.</figcaption>
+    </figure></div>
+    </article>
+<article id="release-52" data-version="52" data-type="photo" aria-labelledby="title-52">
+    <div class="kicker"><a href="#release-52" aria-label="Link to release 52">Release 52</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
     <h2 id="title-52">Supper in the trees</h2>
     <div class="entry"><div class="copy"><p>Carrying supper to an empty nest? Choose Find young to follow a call, Cache to store the catch or Eat catch to feed yourself.</p><p>The button icons also recognise more Steam Deck and DualSense names. An Xbox or Deck trigger can switch pads in older Firefox on Linux.</p><p>Listen with food in your feet to pick out a hungry youngster. Switch between the two calls, then follow one to its branch. On a controller, press Square on DualSense or X on Xbox and Steam Deck to listen.</p><a href="../scenes/#scene-voices">Play this scene <span aria-hidden="true">↗</span></a></div><figure><a class="still" href="./find-young.webp" aria-label="View full image · A parent with a vole at the empty fork and the choices to follow a young owl, store food or eat."><img loading="lazy" width="960" height="540" src="./find-young.webp" alt="A parent with a vole at the empty fork and the choices to follow a young owl, store food or eat."><span aria-hidden="true">↗</span></a></figure></div>
     </article>
@@ -915,24 +940,45 @@ filters.forEach((button) => button.addEventListener('click', () => apply(button.
 search.addEventListener('input', () => apply(current))
 document.querySelector('#reset').addEventListener('click', clear)
 select('all')
-for (const video of films) {
+function play(video) {
   const poster = video.previousElementSibling
-  poster.addEventListener('click', (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
+  if (video.hidden) {
     video.src = poster.href
     const captions = video.querySelector('track')
     captions.src = captions.dataset.src
     video.hidden = false
     poster.hidden = true
-    video.focus({ preventScroll: true })
-    video.play().catch((error) => {
-      if (error.name === 'NotSupportedError') {
-        video.hidden = true
-        poster.hidden = false
-        poster.replaceWith(poster.cloneNode(true))
-      }
-    })
+  }
+  video.focus({ preventScroll: true })
+  video.play().catch((error) => {
+    if (error.name === 'NotSupportedError') {
+      video.hidden = true
+      poster.hidden = false
+      poster.replaceWith(poster.cloneNode(true))
+    }
+  })
+}
+const modified = (event) => event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+// Open the trailer on the original click so touch browsers keep the
+// playback gesture. A direct visit to a release still waits for Play.
+document.querySelector('.trailer').addEventListener('click', (event) => {
+  if (modified(event)) return
+  const id = event.currentTarget.hash
+  const video = document.querySelector(id + ' video')
+  if (!video) return
+  event.preventDefault()
+  search.value = ''
+  select('all')
+  if (location.hash !== id) history.pushState(null, '', id)
+  play(video)
+  video.scrollIntoView({ block: 'center' })
+})
+for (const video of films) {
+  const poster = video.previousElementSibling
+  poster.addEventListener('click', (event) => {
+    if (modified(event)) return
+    event.preventDefault()
+    play(video)
   })
   video.addEventListener('play', () => {
     for (const other of films) if (other !== video && !other.paused) other.pause()
