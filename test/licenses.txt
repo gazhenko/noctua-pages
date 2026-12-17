@@ -80,6 +80,14 @@ In [footage of a falling feather](https://elements.envato.com/feathers-19-MA87ZW
 
 The game integrates air pressure, gravity, rotational inertia, shaft flex and water resistance over 76 patches of the curved feather. The contact patch starts a short train of ripples. The wet edge darkens while the rest stays dry. A second camera sees the actual underside. This is an artistic slow-motion model, with the balance, drag and surface support tuned for this shot. See [fluttering plates](https://dragonfly.tam.cornell.edu/publications/S002211200500594Xa.pdf) for the effect of motion and orientation on the forces that set a thin object gliding.
 
+## Bare branches and the storm
+
+The [winter oak photographed by Twisted Tree Farm](https://www.twisted-tree.net/trees/oak) and [Gathering Growth’s Logan Oak](https://www.gatheringgrowth.org/trees-of-significance/yqby3mqdcbxlusvlq18991w49zogy3) guided the sweep of the large limbs, the swollen bark at a fork and the fine branching near the tips. The broken tops, missing bark and uneven spacing of the dead limbs draw on photographs of snags from [Cornell Cooperative Extension](https://blogs.cornell.edu/master-gardeners-cce-oc/2023/02/15/snags/) and the [Washington Department of Fish and Wildlife](https://wdfw.wa.gov/species-habitats/living/snags).
+
+We studied the [National Weather Service slow-motion footage](https://www.weather.gov/safety/lightning-science-slow-motion-flashes) for the branching channel and the abrupt increase in brightness. The [tree strike in Wautoma, Wisconsin](https://weather.com/2021/04/12/news/weather/video/caught-on-camera-tree-shattered-by-sudden-strike) guided the burst of bark and mist before the heavy wood falls. A [photograph of a lightning scar](https://serc.carleton.edu/details/images/39339.html) guided the narrow strip of exposed wood down the trunk. The photographs and recordings served as visual references only.
+
+The storm depicts one possible outcome. The game stretches the bright return stroke over several frames so the point of contact remains legible. The fork pivots on its last fibres, releases and lands against the terrain. Small twigs can bend into the ground cover. The birds’ reactions and the pause before the thunder are staged for this scene. **Reduce motion and flashes** keeps the falling wood and removes the lightning flash.
+
 ## What the model approximates
 
 - The flight solver advances at 120 Hz. It integrates airspeed, heading and flight path using lift, induced and profile drag, thrust, gravity and bank angle. Wind moves the air mass over the ground. Loaded and wet birds use the same solver with changed mass, drag and available power. The coefficients, beat timing and stamina model are tuned for interactive handling. They have no flight-test calibration.
@@ -109,6 +117,7 @@ The following assets come from [Poly Haven under CC0](https://polyhaven.com/lice
 - [Boulder 01](https://polyhaven.com/a/boulder_01) by Rico Cilliers provides the fractured stone, colour and normals at Rocky Outcrop.
 - [Rock face 03](https://polyhaven.com/a/rock_face_03) provides the colour and surface normals of exposed rock on the ridges.
 - [Dead tree trunk](https://polyhaven.com/a/dead_tree_trunk), [tree stump](https://polyhaven.com/a/tree_stump_01), [mossy rocks](https://polyhaven.com/a/rock_moss_set_01), [brown bark](https://polyhaven.com/a/bark_brown_02) and [rough wood](https://polyhaven.com/a/rough_wood) supply the roost, bark, stones and weathered posts.
+- [Pine bark](https://polyhaven.com/a/pine_bark) and [Willow bark 02](https://polyhaven.com/a/bark_willow_02) supply colour and normal maps for the conifers and riverbank trees. The bark wraps around the forks and blends into the scanned surface under the owl’s toes.
 - [Fir tree](https://polyhaven.com/a/fir_tree_01), [fir sapling](https://polyhaven.com/a/fir_sapling_medium), [small tree](https://polyhaven.com/a/tree_small_02), [shrub 02](https://polyhaven.com/a/shrub_02), [shrub 03](https://polyhaven.com/a/shrub_03), [fern](https://polyhaven.com/a/fern_02) and [medium grass](https://polyhaven.com/a/grass_medium_01) supply the forest and undergrowth.
 - [Grass ground](https://polyhaven.com/a/grass_ground), [forest ground](https://polyhaven.com/a/forest_ground_04) and [aerial grass and rock](https://polyhaven.com/a/aerial_grass_rock) supply ground detail.
 

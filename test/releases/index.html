@@ -500,8 +500,21 @@ footer {
     <label><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M13 13l5.5 5.5"/></svg><input id="search" type="search" placeholder="Search releases" aria-label="Search releases" autocomplete="off"></label>
     <span id="count" role="status"></span></div>
     <p id="empty" hidden>No releases match. <button id="reset">Clear filters</button></p>
-    <article id="release-54" data-version="54" data-type="video" aria-labelledby="title-54">
-    <div class="kicker"><a href="#release-54" aria-label="Link to release 54">Release 54</a><time datetime="2026-12-17">Dec 17, 2026</time><b>Latest</b></div>
+    <article id="release-55" data-version="55" data-type="video photo" aria-labelledby="title-55">
+    <div class="kicker"><a href="#release-55" aria-label="Link to release 55">Release 55</a><time datetime="2026-12-17">Dec 17, 2026</time><b>Latest</b></div>
+    <h2 id="title-55">When the fork gives way</h2>
+    <div class="entry"><div class="copy"><p>Landing trees have finer branches and weathered bark. The great storm brings one bright flash. Turn it off with Reduce motion and flashes.</p><p>Look along River snag from the water, then up at Ancient Oak in winter. Follow the grain around the forks and out to the broken tips. The pictures show the same perches at the same time of day, with the earlier trees on the left.</p></div><figure><a class="still" href="./perch-comparison.webp" aria-label="View full image · River snag and Ancient Oak before and after the changes. The new trees on the right have spreading roots, crooked limbs and fine twigs."><img loading="lazy" width="960" height="540" src="./perch-comparison.webp" alt="River snag and Ancient Oak before and after the changes. The new trees on the right have spreading roots, crooked limbs and fine twigs."><span aria-hidden="true">↗</span></a></figure></div><details class="extra"><summary>The great storm · One bright flash and thunder</summary><div class="entry"><div class="copy"><p>Watch the light reach the upper branch. Bark bursts away, the fork swings down and the pale scar stays on the trunk. To play without the flash, select Reduce motion and flashes beside The great storm. The recording includes the flash.</p><a href="../scenes/#scene-gale">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./lightning.mp4" aria-label="Play video · Lightning at the nest">
+        <img loading="lazy" src="./lightning.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:17</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="Lightning at the nest · One bright flash and thunder · 1080p60"><track kind="captions" label="English" srclang="en" data-src="./lightning.vtt"></video>
+      <figcaption>Lightning at the nest · One bright flash and thunder · 1080p60</figcaption>
+    </figure></div></details>
+    </article>
+<article id="release-54" data-version="54" data-type="video" aria-labelledby="title-54">
+    <div class="kicker"><a href="#release-54" aria-label="Link to release 54">Release 54</a><time datetime="2026-12-17">Dec 17, 2026</time></div>
     <h2 id="title-54">A year in flight</h2>
     <div class="entry"><div class="copy"><p>A new 2:33 film follows one family from the first glide to the return of spring.</p><p>Watch the owl turn its talons toward a diving crow. The low notes of the fight give way to the courtship theme. Listen for that melody again when the three owls take flight.</p><a href="./in-flight.mp4" download="Noctua-In-Flight.mp4">Download the trailer · 49.8 MB ↓</a></div><figure>
       <a class="poster" href="./in-flight.mp4" aria-label="Play video · A year in flight">
@@ -930,7 +943,7 @@ function select(filter) {
     const matches = /^\d+$/.test(term)
       ? Number(note.dataset.version) === Number(term)
       : note.textContent.toLowerCase().includes(term)
-    note.hidden = !matches || (filter !== 'all' && note.dataset.type !== filter)
+    note.hidden = !matches || (filter !== 'all' && !note.dataset.type.split(' ').includes(filter))
     if (note.hidden) note.querySelectorAll('video').forEach((video) => video.pause())
     else visible++
   }
