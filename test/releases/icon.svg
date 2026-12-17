@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Noctua</title>
+  <circle fill="#121918" cx="32" cy="32" r="32"/>
+  <path fill="#c6ac83" d="M7 10q13 4 22 14h6q9-10 22-14l-5 17q5 23-20 30Q7 50 12 27Z"/>
+  <path fill="#513f33" d="m11 15 21 14 21-14-6 11q7 15-8 20l-7 8-7-8Q10 41 17 26Z"/>
+  <path fill="#ede0c2" d="M14 27q9-2 18 6 9-8 18-6l-5 13-13 8-13-8Z"/>
+  <g fill="#cf923c" stroke="#181d1c" stroke-width="2">
+    <circle cx="22.5" cy="33.5" r="6.5"/><circle cx="41.5" cy="33.5" r="6.5"/>
+  </g>
+  <g fill="#151817">
+    <circle cx="22.5" cy="33.5" r="3.5"/><circle cx="41.5" cy="33.5" r="3.5"/>
+    <path d="M28 39q4-5 8 0l-4 9Z"/>
+  </g>
+</svg>

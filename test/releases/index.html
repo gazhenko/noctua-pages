@@ -1,0 +1,896 @@
+<!doctype html><html lang="en"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+    <meta name="theme-color" content="#101816"><link rel="icon" href="./icon.svg">
+    <title>Release notes · Noctua</title><style>@font-face {
+  font-family: Inter;
+  src: url('./inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: SourceSerif;
+  src: url('./source-serif-4.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --cream: #faf1dd;
+  --ink: #101816;
+  --gold: #e8ca96;
+  --muted: #adbdb2;
+  --rule: #c6d6c62b;
+  --title: SourceSerif, Georgia, serif;
+  background: var(--ink);
+  color: #d2dad2;
+  font:
+    390 16px/1.64 Inter,
+    system-ui,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+::selection {
+  background: #dec28d;
+  color: #101816;
+}
+body,
+h1,
+h2,
+p,
+figure {
+  margin: 0;
+}
+a {
+  color: var(--gold);
+  text-decoration: none;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+a:hover,
+summary:hover,
+button:hover {
+  color: var(--cream);
+  text-decoration: underline;
+}
+a:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 5px;
+}
+button,
+input {
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+}
+button,
+summary {
+  cursor: pointer;
+}
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.wrap {
+  width: min(1024px, 87vw);
+  margin: auto;
+}
+header {
+  background: #15211d;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+header::before,
+header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+header::before {
+  left: 38%;
+  background: url('./calling.webp') center 35% / cover no-repeat;
+}
+header::after {
+  background:
+    linear-gradient(0deg, var(--ink), transparent 39%),
+    linear-gradient(90deg, #101816 6%, #15211d 38%, #15211dd9 46%, #14211a30 66%, #10181680 100%),
+    linear-gradient(180deg, #111a1599, transparent 40%);
+}
+nav,
+footer,
+.tools,
+.filters,
+.kicker,
+.brand,
+.tools label {
+  display: flex;
+  align-items: center;
+}
+nav,
+footer {
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 490;
+}
+nav {
+  padding-top: 26px;
+}
+nav a {
+  color: var(--cream);
+  text-shadow:
+    0 1px 6px #07110b,
+    0 0 20px #07110b;
+}
+.brand {
+  font: 420 26px/1 var(--title);
+  letter-spacing: -0.04em;
+  gap: 9px;
+}
+h1,
+h2 {
+  font-family: var(--title);
+  font-weight: 370;
+  line-height: 1.08;
+  color: var(--cream);
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(50px, 6vw, 75px);
+  letter-spacing: -0.055em;
+  margin: 43px 0 13px;
+}
+header p {
+  font-size: 15px;
+  padding-bottom: 52px;
+  max-width: min(49%, 51ch);
+  text-wrap: pretty;
+}
+.tools {
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 12px 0;
+  background: #101816f5;
+  box-shadow: 0 -1px var(--rule) inset;
+}
+.filters {
+  gap: 6px;
+}
+.filters button {
+  font-weight: 470;
+  font-size: 14px;
+  color: var(--muted);
+  border-radius: 4px;
+  padding: 7px 17px;
+  min-height: 42px;
+}
+.filters [aria-pressed='true'] {
+  background: #ddc2891a;
+  color: var(--gold);
+  box-shadow: 0 0 0 1px #e9c78c55 inset;
+}
+.tools label {
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 0 12px;
+  gap: 10px;
+  color: var(--muted);
+  margin-left: auto;
+  min-height: 40px;
+  max-width: 100%;
+}
+.tools input {
+  width: 187px;
+  min-width: 0;
+  flex: 1;
+  font-size: 14px;
+  height: 40px;
+  padding: 0;
+  color: var(--cream);
+}
+.tools input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.tools label:focus-within {
+  border-color: var(--gold);
+}
+.tools input:focus-visible {
+  outline: none;
+}
+#count {
+  order: -1;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 90px;
+}
+article {
+  border-bottom: 1px solid var(--rule);
+  padding: 38px 0 43px;
+  scroll-margin-top: 68px;
+  position: relative;
+}
+article:target .kicker a {
+  text-decoration: underline;
+}
+.kicker {
+  font-size: 12px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  gap: 13px;
+  color: var(--muted);
+}
+.kicker a {
+  font-size: 11px;
+  font-weight: 560;
+  text-transform: uppercase;
+  letter-spacing: 0.115em;
+}
+.kicker b {
+  font-weight: 500;
+  color: #bde0b7;
+  border-radius: 3px;
+  padding: 3px 8px;
+  background: #25413699;
+}
+h2 {
+  margin: 10px 0 13px;
+  font-size: clamp(29px, 3.1vw, 38px);
+  letter-spacing: -0.04em;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: start;
+}
+p + p {
+  margin-top: 9px;
+}
+.copy {
+  max-width: 73ch;
+}
+.copy a {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 14px;
+  font-weight: 510;
+}
+.copy a span,
+nav a span {
+  margin-left: 3px;
+}
+figure {
+  width: 100%;
+  display: block;
+}
+video,
+.poster,
+.still {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 6px;
+  position: relative;
+  color: var(--cream);
+  background: #1d2823;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+figcaption {
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--muted);
+  margin-top: 11px;
+}
+.play,
+.duration,
+.still span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  background: #0a110fe0;
+}
+.play {
+  width: 57px;
+  height: 57px;
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #efeada99;
+}
+.poster:hover .play,
+.poster:focus-visible .play {
+  color: var(--ink);
+  background: var(--cream);
+}
+.duration,
+.still span {
+  bottom: 11px;
+  right: 11px;
+  font-size: 12px;
+  letter-spacing: 0.015em;
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+.still span {
+  font-size: 18px;
+}
+summary {
+  color: var(--gold);
+  font-size: 14px;
+  width: fit-content;
+  padding: 8px 0;
+}
+details[open] summary {
+  margin-bottom: 14px;
+}
+footer {
+  padding: 32px 0 64px;
+}
+#empty {
+  padding: 48px 0;
+}
+#reset {
+  color: var(--gold);
+  text-decoration: underline;
+}
+@media (min-width: 821px) {
+  article:not([data-type='notes']) .entry {
+    grid-template-columns: 1.12fr 1fr;
+    column-gap: 6%;
+  }
+  article:not([data-type='notes']) h2 {
+    max-width: 50%;
+  }
+  article:not(:has(details)) figure {
+    margin-top: -82px;
+  }
+}
+@media (max-width: 820px) {
+  .wrap {
+    width: min(89vw, 650px);
+  }
+  header::before {
+    left: 31%;
+    background-position: 42% 28%;
+  }
+  header::after {
+    background:
+      linear-gradient(0deg, var(--ink), #10181666 37%, transparent 68%),
+      linear-gradient(90deg, #111e19 30%, #111e19af 54%, #111e1922 78%),
+      linear-gradient(#111a1588, transparent 38%);
+  }
+  header p {
+    max-width: 59%;
+  }
+  .filters button {
+    padding: 6px 11px;
+  }
+  #count {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .entry {
+    gap: 23px;
+  }
+  .tools input {
+    width: 150px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 520px) {
+  :root {
+    font-size: 15px;
+  }
+  nav {
+    padding-top: 17px;
+    font-size: 12px;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 6px;
+  }
+  .brand img {
+    width: 29px;
+    height: 29px;
+  }
+  h1 {
+    font-size: clamp(37px, 10vw, 51px);
+    margin: 96px 0 10px;
+    text-shadow: 0 1px 12px #08140f;
+  }
+  header p {
+    max-width: 100%;
+    font-size: 14px;
+    line-height: 1.48;
+    padding-bottom: 21px;
+  }
+  header::before {
+    inset: 0 0 0 21%;
+    background-position: 30% 32%;
+  }
+  header::after {
+    background:
+      linear-gradient(0deg, var(--ink) 0%, #101816ed 20%, #10181677 49%, transparent 70%, #101816db),
+      linear-gradient(90deg, #101816 21%, transparent 63%);
+  }
+  .tools {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 0;
+  }
+  .tools label {
+    margin: 0;
+  }
+  .filters button {
+    flex: 1;
+    min-height: 38px;
+  }
+  article {
+    padding: 28px 0 33px;
+    scroll-margin-top: 109px;
+  }
+  .kicker {
+    gap: 9px;
+  }
+  .play {
+    width: 46px;
+    height: 46px;
+  }
+  .copy a {
+    margin-top: 14px;
+  }
+}
+@media (max-height: 490px) {
+  .tools {
+    position: relative;
+  }
+  article {
+    scroll-margin-top: 12px;
+  }
+}
+</style></head>
+    <body id="top"><header><div class="wrap"><nav aria-label="Noctua"><a class="brand" href="../"><img src="./icon.svg" width="34" height="34" alt="">Noctua</a>
+    <a href="../">Play the test build <span aria-hidden="true">↗</span></a></nav>
+    <h1>Release notes</h1><p>Browse the latest changes and footage from the game. Older entries describe the build at the time.</p></div></header>
+    <main class="wrap"><div class="tools" hidden>
+    <div class="filters" role="group" aria-label="Show releases"><button data-filter="all" aria-pressed="true">All</button><button data-filter="video" aria-pressed="false">Videos</button><button data-filter="photo" aria-pressed="false">Photos</button></div>
+    <label><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M13 13l5.5 5.5"/></svg><input id="search" type="search" placeholder="Search releases" aria-label="Search releases" autocomplete="off"></label>
+    <span id="count" role="status"></span></div>
+    <p id="empty" hidden>No releases match. <button id="reset">Clear filters</button></p>
+    <article id="release-49" data-version="49" data-type="notes" aria-labelledby="title-49">
+    <div class="kicker"><a href="#release-49" aria-label="Link to release 49">Release 49</a><time datetime="2026-12-16">Dec 16, 2026</time><b>Latest</b></div>
+    <h2 id="title-49">The valley on film</h2>
+    <div class="entry"><div class="copy"><p>The full release notes now include game footage, stills and links to playable scenes. Find them here or in the field guide.</p><p>Search by place, animal or release number. You can try a scene without changing your season save.</p></div></div>
+    </article>
+<article id="release-48" data-version="48" data-type="video" aria-labelledby="title-48">
+    <div class="kicker"><a href="#release-48" aria-label="Link to release 48">Release 48</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-48">Over the aspens</h2>
+    <div class="entry"><div class="copy"><p>Watch the young owls tuck their feet under their tails, then open their toes to meet the branch.</p><p>In Through the aspens, fly at wing height with both youngsters before rising over the golden canopy.</p><a href="../scenes/#scene-grove">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./aspens.mp4" aria-label="Play video · Over the aspens">
+        <img loading="lazy" src="./aspens.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:09</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="The young owls rise above the canopy together."><track kind="captions" label="English" srclang="en" data-src="./aspens.vtt"></video>
+      <figcaption>The young owls rise above the canopy together.</figcaption>
+    </figure></div>
+    </article>
+<article id="release-47" data-version="47" data-type="video" aria-labelledby="title-47">
+    <div class="kicker"><a href="#release-47" aria-label="Link to release 47">Release 47</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-47">Three kits at Sandy bluff</h2>
+    <div class="entry"><div class="copy"><p>At Sandy bluff, three fox kits venture out of the bank one by one.</p><p>At Larch saddle, watch the crew follow your flight, duck under your wings and climb back into the truck.</p><a href="../scenes/#scene-den">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./fox-kits.mp4" aria-label="Play video · Three kits at Sandy bluff">
+        <img loading="lazy" src="./fox-kits.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:09</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="Three kits emerge from the bank as the fox returns."><track kind="captions" label="English" srclang="en" data-src="./fox-kits.vtt"></video>
+      <figcaption>Three kits emerge from the bank as the fox returns.</figcaption>
+    </figure></div>
+    </article>
+<article id="release-46" data-version="46" data-type="video" aria-labelledby="title-46">
+    <div class="kicker"><a href="#release-46" aria-label="Link to release 46">Release 46</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-46">A rival in the pines</h2>
+    <div class="entry"><div class="copy"><p>In The unwelcome neighbor, follow both owls over the pines and watch the rival land as you approach Marsh post.</p><a href="../scenes/#scene-border">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./boundary.mp4" aria-label="Play video · A rival in the pines">
+        <img loading="lazy" src="./boundary.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:08</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="Two males on the way to Marsh post."><track kind="captions" label="English" srclang="en" data-src="./boundary.vtt"></video>
+      <figcaption>Two males on the way to Marsh post.</figcaption>
+    </figure></div>
+    </article>
+<article id="release-45" data-version="45" data-type="notes" aria-labelledby="title-45">
+    <div class="kicker"><a href="#release-45" aria-label="Link to release 45">Release 45</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-45">A link to a moment</h2>
+    <div class="entry"><div class="copy"><p>Scene links now highlight the right moment. Choose it when you’re ready. Your season stays untouched.</p><p>A link opens the scene list with that moment highlighted. It waits for you to choose before the game begins.</p></div></div>
+    </article>
+<article id="release-44" data-version="44" data-type="notes" aria-labelledby="title-44">
+    <div class="kicker"><a href="#release-44" aria-label="Link to release 44">Release 44</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-44">Recovering a download</h2>
+    <div class="entry"><div class="copy"><p>If your connection drops briefly, Noctua tries the missing models, textures and sounds again.</p><p>The game retries interrupted requests for field files while the valley loads.</p></div></div>
+    </article>
+<article id="release-43" data-version="43" data-type="notes" aria-labelledby="title-43">
+    <div class="kicker"><a href="#release-43" aria-label="Link to release 43">Release 43</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-43">Lifting out of the grass</h2>
+    <div class="entry"><div class="copy"><p>After a catch in tall grass, listen for a hungry owlet. As you take off, the view now pulls back with your first wingbeat.</p><a href="../scenes/#scene-provision">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-42" data-version="42" data-type="notes" aria-labelledby="title-42">
+    <div class="kicker"><a href="#release-42" aria-label="Link to release 42">Release 42</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-42">Voices of the valley</h2>
+    <div class="entry"><div class="copy"><p>Listen to the owls in 15 recordings from courtship through the last flight. Includes story spoilers.</p><p>Choose individual calls in the listening guide, or hear them in story order. You can pause and return to a single sound.</p><a href="../calls/">Listen to the owls <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-41" data-version="41" data-type="notes" aria-labelledby="title-41">
+    <div class="kicker"><a href="#release-41" aria-label="Link to release 41">Release 41</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-41">Listening through the trees</h2>
+    <div class="entry"><div class="copy"><p>Listen for the younger owlet or a rustle in the snow. The camera now looks around nearby trunks.</p><p>Watch the rival take off at Upper meadow. During the great storm, rain obscures the river and its banks together.</p><a href="../scenes/#scene-voices">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-40" data-version="40" data-type="notes" aria-labelledby="title-40">
+    <div class="kicker"><a href="#release-40" aria-label="Link to release 40">Release 40</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-40">Room for the first hunt</h2>
+    <div class="entry"><div class="copy"><p>The first hunt starts on clear ground. Animals run around the stones by the river, so you can see the catch under your feet.</p><p>The view turns more gently toward a new sound. At North ridge, watch the tracks disappear as you brace against the wind.</p><p>Riverside Pine no longer blocks the view across the river in The Last Call.</p></div></div>
+    </article>
+<article id="release-39" data-version="39" data-type="notes" aria-labelledby="title-39">
+    <div class="kicker"><a href="#release-39" aria-label="Link to release 39">Release 39</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-39">Snow on the ledges</h2>
+    <div class="entry"><div class="copy"><p>Rocky Outcrop has a new stone face, roots in the cracks and snow on the ledges in winter.</p><p>You can see both owls on patrol even if you take off late. Branches clear the view when you listen for prey.</p><p>On long climbs you can catch your breath and take off again with your catch.</p><a href="../scenes/#scene-relocate">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-38" data-version="38" data-type="notes" aria-labelledby="title-38">
+    <div class="kicker"><a href="#release-38" aria-label="Link to release 38">Release 38</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-38">A catch in three portions</h2>
+    <div class="entry"><div class="copy"><p>Try Fresh catch and watch the tail trail behind the bill as the owl lifts its head to swallow.</p><p>For a larger catch the owl braces with both feet and takes three portions. What’s left can roll off a fence post.</p><a href="../scenes/#scene-supper">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-37" data-version="37" data-type="photo" aria-labelledby="title-37">
+    <div class="kicker"><a href="#release-37" aria-label="Link to release 37">Release 37</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-37">From wingtip to talon</h2>
+    <div class="entry"><div class="copy"><p>Watch the pale underwings and the tail open as the owl slows to land. The long wingtip feathers now spread apart under load.</p><p>The toes curl beneath the tail in flight. Look for one foot holding a mouse and both feet gripping a hare.</p></div><figure><a class="still" href="./roost.webp" aria-label="View full image · An adult on a branch above the river, feet curled around the bark."><img loading="lazy" width="960" height="540" src="./roost.webp" alt="An adult on a branch above the river, feet curled around the bark."><span aria-hidden="true">↗</span></a></figure></div>
+    </article>
+<article id="release-36" data-version="36" data-type="photo" aria-labelledby="title-36">
+    <div class="kicker"><a href="#release-36" aria-label="Link to release 36">Release 36</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-36">The shape of a call</h2>
+    <div class="entry"><div class="copy"><p>At Day roost, the breast feathers rise around the resting bill and part as the owl looks up.</p><p>Press H and watch the pale throat swell on each note, then settle as the sound dies away.</p><a href="../scenes/#scene-nap">Play this scene <span aria-hidden="true">↗</span></a></div><figure><a class="still" href="./calling.webp" aria-label="View full image · The pale throat and layered facial feathers of a great horned owl."><img loading="lazy" width="960" height="540" src="./calling.webp" alt="The pale throat and layered facial feathers of a great horned owl."><span aria-hidden="true">↗</span></a></figure></div>
+    </article>
+<article id="release-35" data-version="35" data-type="video" aria-labelledby="title-35">
+    <div class="kicker"><a href="#release-35" aria-label="Link to release 35">Release 35</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-35">A moment of sleep</h2>
+    <div class="entry"><div class="copy"><p>Watch a quick turn, then let the family settle at Day roost. A clear third eyelid sweeps sideways. The feathered lower lids rise for sleep.</p><p>In First light, the feathers under her bill fold back as she reaches down to the new chick.</p><a href="../scenes/#scene-nap">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./roost.mp4" aria-label="Play video · A moment of sleep">
+        <img loading="lazy" src="./roost.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:07</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="A closer look at a resting owl’s eyelids and breast feathers."><track kind="captions" label="English" srclang="en" data-src="./roost.vtt"></video>
+      <figcaption>A closer look at a resting owl’s eyelids and breast feathers.</figcaption>
+    </figure></div>
+    </article>
+<article id="release-34" data-version="34" data-type="video" aria-labelledby="title-34">
+    <div class="kicker"><a href="#release-34" aria-label="Link to release 34">Release 34</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-34">Breaking the shell</h2>
+    <div class="entry"><div class="copy"><p>Watch the egg tooth open a seam. The chick braces a wing against its broken shell in First light.</p><p>On the next morning the elder shuffles closer as their mother settles over two damp heads.</p><a href="../scenes/#scene-hatch">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./hatch.mp4" aria-label="Play video · Breaking the shell">
+        <img loading="lazy" src="./hatch.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:09</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="A first look out of the shell at the nest lining."><track kind="captions" label="English" srclang="en" data-src="./hatch.vtt"></video>
+      <figcaption>A first look out of the shell at the nest lining.</figcaption>
+    </figure></div>
+    </article>
+<article id="release-33" data-version="33" data-type="video" aria-labelledby="title-33">
+    <div class="kicker"><a href="#release-33" aria-label="Link to release 33">Release 33</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-33">Together again</h2>
+    <details><summary>Story spoiler · Final flight</summary><div class="entry"><div class="copy"><p>Return to the broken fork. Listen for two answers from opposite banks and watch the young take the lead.</p><p>Fly over the places you changed as the river melody returns. Try Together in Playable scenes.</p><a href="../scenes/#scene-together">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./family.mp4" aria-label="Play video · Together again">
+        <img loading="lazy" src="./family.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:10</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="The young take the lead above the river."><track kind="captions" label="English" srclang="en" data-src="./family.vtt"></video>
+      <figcaption>The young take the lead above the river.</figcaption>
+    </figure></div></details>
+    </article>
+<article id="release-32" data-version="32" data-type="photo" aria-labelledby="title-32">
+    <div class="kicker"><a href="#release-32" aria-label="Link to release 32">Release 32</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-32">The white ridge</h2>
+    <div class="entry"><div class="copy"><p>Watch the last tracks fill with snow at North ridge. Return to your winter nest with empty talons.</p><p>Give the younger owl time to come to you. Try The white ridge in Playable scenes.</p><a href="../scenes/#scene-ridge">Play this scene <span aria-hidden="true">↗</span></a></div><figure><a class="still" href="./north-ridge.webp" aria-label="View full image · A flight over the snow line at North ridge."><img loading="lazy" width="960" height="540" src="./north-ridge.webp" alt="A flight over the snow line at North ridge."><span aria-hidden="true">↗</span></a></figure></div>
+    </article>
+<article id="release-31" data-version="31" data-type="video" aria-labelledby="title-31">
+    <div class="kicker"><a href="#release-31" aria-label="Link to release 31">Release 31</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-31">Listening under snow</h2>
+    <div class="entry"><div class="copy"><p>In The Long Night, follow the tracks at Lake point. Listen for a mouse shifting under the snow and strike by ear.</p><p>Watch the powder lift around your feet. A first catch now shows your local tally before the feeding hint.</p><a href="../scenes/#scene-ice">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./powder.mp4" aria-label="Play video · Listening under snow">
+        <img loading="lazy" src="./powder.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:07</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="A hunting pass along fresh tracks above the frozen lake."><track kind="captions" label="English" srclang="en" data-src="./powder.vtt"></video>
+      <figcaption>A hunting pass along fresh tracks above the frozen lake.</figcaption>
+    </figure></div>
+    </article>
+<article id="release-30" data-version="30" data-type="notes" aria-labelledby="title-30">
+    <div class="kicker"><a href="#release-30" aria-label="Link to release 30">Release 30</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-30">A lesson in leaf litter</h2>
+    <div class="entry"><div class="copy"><p>Call both young at River snag and fly with them through the golden aspens.</p><p>Listen for feet in the leaf litter. Each bird gets a turn in Through the aspens, now in Playable scenes.</p><a href="../scenes/#scene-grove">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-29" data-version="29" data-type="notes" aria-labelledby="title-29">
+    <div class="kicker"><a href="#release-29" aria-label="Link to release 29">Release 29</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-29">Under the white oak</h2>
+    <div class="entry"><div class="copy"><p>In autumn, look below Sunlit bluff for a black bear turning over the leaves.</p><p>Watch from White oak, then follow to Acorn hollow. Try calling when the bear lifts its nose.</p><a href="../scenes/#scene-bear">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-28" data-version="28" data-type="video" aria-labelledby="title-28">
+    <div class="kicker"><a href="#release-28" aria-label="Link to release 28">Release 28</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-28">The great storm</h2>
+    <details><summary>Story spoiler · After the storm</summary><div class="entry"><div class="copy"><p>A late summer storm splits the nest tree. Scout three homes and lead each youngster across the gaps.</p><p>Look for a feather in the lining. The new nest, the damaged fork and even a glide in progress carry over when you return.</p><a href="../scenes/#scene-relocate">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./crossing.mp4" aria-label="Play video · The great storm">
+        <img loading="lazy" src="./crossing.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:08</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="The younger owlet tries the crossing."><track kind="captions" label="English" srclang="en" data-src="./crossing.vtt"></video>
+      <figcaption>The younger owlet tries the crossing.</figcaption>
+    </figure></div></details>
+    </article>
+<article id="release-27" data-version="27" data-type="notes" aria-labelledby="title-27">
+    <div class="kicker"><a href="#release-27" aria-label="Link to release 27">Release 27</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-27">A flooded meadow and a rival</h2>
+    <div class="entry"><div class="copy"><p>Hunt the flooded hayfield before the foxes do. Food goes to hungry owlets first, then into the cache.</p><p>An unfamiliar male returns over three evenings. Try the final chase in The unwelcome neighbor.</p><a href="../scenes/#scene-flood">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-26" data-version="26" data-type="notes" aria-labelledby="title-26">
+    <div class="kicker"><a href="#release-26" aria-label="Link to release 26">Release 26</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-26">Survey flags at Larch saddle</h2>
+    <div class="entry"><div class="copy"><p>Look for survey tape at Larch saddle. The logging camp is in Valley life and Playable scenes.</p><p>If the crew leaves, come back in a few nights and look for young trees in the tracks.</p><a href="../scenes/#scene-camp">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-25" data-version="25" data-type="notes" aria-labelledby="title-25">
+    <div class="kicker"><a href="#release-25" aria-label="Link to release 25">Release 25</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-25">Families of South lake</h2>
+    <div class="entry"><div class="copy"><p>Two families live above South lake. Guide a lost duckling or follow the fox carrying a rabbit. Both trails are in Valley life and Playable scenes.</p><p>Return to Still water in autumn for the flight south. Look for tracks at the den in winter and new young after the thaw.</p><a href="../scenes/#scene-duck">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-24" data-version="24" data-type="video" aria-labelledby="title-24">
+    <div class="kicker"><a href="#release-24" aria-label="Link to release 24">Release 24</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-24">The crow and the climber</h2>
+    <div class="entry"><div class="copy"><p>Follow the small call below Old pine in A crow’s debt. The family remembers what you do.</p><p>The pale-tipped raccoon comes back for the cache and later for the young. Listen for a warning at the fork.</p><a href="../scenes/#scene-claws">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./paws.mp4" aria-label="Play video · The crow and the climber">
+        <img loading="lazy" src="./paws.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:08</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="The pale-tipped raccoon claws its way up the nest tree."><track kind="captions" label="English" srclang="en" data-src="./paws.vtt"></video>
+      <figcaption>The pale-tipped raccoon claws its way up the nest tree.</figcaption>
+    </figure></div>
+    </article>
+<article id="release-23" data-version="23" data-type="photo" aria-labelledby="title-23">
+    <div class="kicker"><a href="#release-23" aria-label="Link to release 23">Release 23</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-23">Willow for the beavers</h2>
+    <div class="entry"><div class="copy"><p>Valley life is in Territory and Field notes. Carry willow to the beavers and watch a hunting ground form over two dawns.</p><p>Try The broken dam, A thousand little lights or The first answer in Playable scenes.</p><a href="../scenes/#scene-dam">Play this scene <span aria-hidden="true">↗</span></a></div><figure><a class="still" href="./willow-branch.webp" aria-label="View full image · A view across the water from the beaver dam."><img loading="lazy" width="960" height="540" src="./willow-branch.webp" alt="A view across the water from the beaver dam."><span aria-hidden="true">↗</span></a></figure></div>
+    </article>
+<article id="release-22" data-version="22" data-type="notes" aria-labelledby="title-22">
+    <div class="kicker"><a href="#release-22" aria-label="Link to release 22">Release 22</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-22">A season on the title screen</h2>
+    <div class="entry"><div class="copy"><p>The title returns to the nest tree in the season of your save. Watch the valley change as the younger owlet grows.</p><p>Try Aspen rise in autumn or The Long Night by the frozen lake in Playable scenes.</p><a href="../scenes/#scene-leaves">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-21" data-version="21" data-type="notes" aria-labelledby="title-21">
+    <div class="kicker"><a href="#release-21" aria-label="Link to release 21">Release 21</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-21">The hunting journal</h2>
+    <div class="entry"><div class="copy"><p>Open the hunting journal in Territory or Field notes. First catches reveal an animal and the share of local species you’ve caught.</p><p>Listen for four new species across six hunting grounds. Look for ?? beside a perch to find a new trail.</p><p>Check the journal after a successful hunt to see which grounds still have species to find. A familiar animal in a new region counts there too.</p></div></div>
+    </article>
+<article id="release-20" data-version="20" data-type="photo" aria-labelledby="title-20">
+    <div class="kicker"><a href="#release-20" aria-label="Link to release 20">Release 20</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-20">Following her voice</h2>
+    <div class="entry"><div class="copy"><p>Act II · She notices you, then flies on. Call again, follow her higher voice and land beside her at each new tree.</p><p>When she stays in the fork, bring her a catch. Offer it to her to begin your flight together.</p><a href="../scenes/#scene-gift">Play this scene <span aria-hidden="true">↗</span></a></div><figure><a class="still" href="./pair-flight.webp" aria-label="View full image · Two owls flying side by side above the river."><img loading="lazy" width="960" height="540" src="./pair-flight.webp" alt="Two owls flying side by side above the river."><span aria-hidden="true">↗</span></a></figure></div>
+    </article>
+<article id="release-19" data-version="19" data-type="video" aria-labelledby="title-19">
+    <div class="kicker"><a href="#release-19" aria-label="Link to release 19">Release 19</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-19">A barred feather</h2>
+    <details><summary>Story spoiler · The last call · The playable scene has a sudden loud sound</summary><div class="entry"><div class="copy"><p>The Last Call · Watch a barred flight feather turn in the air and catch the surface of the river. The rest of the scene is left to the calls and the silence.</p><a href="../scenes/#scene-loss">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./river.mp4" aria-label="Play video · A barred feather">
+        <img loading="lazy" src="./river.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:05</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="A flight feather turns over the river."><track kind="captions" label="English" srclang="en" data-src="./river.vtt"></video>
+      <figcaption>A flight feather turns over the river.</figcaption>
+    </figure></div></details>
+    </article>
+<article id="release-18" data-version="18" data-type="photo" aria-labelledby="title-18">
+    <div class="kicker"><a href="#release-18" aria-label="Link to release 18">Release 18</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
+    <h2 id="title-18">Beyond the valley</h2>
+    <div class="entry"><div class="copy"><p>Open Territory and choose Full territory. Fly ten times the area, from the willows of South lake to 22 new perches in the surrounding valleys and ridges.</p><p>Act II · Stay close for a full circuit before taking the lead. The music stays with you all the way home.</p></div><figure><a class="still" href="./west-meadow.webp" aria-label="View full image · Crows above West meadow with the mountains beyond."><img loading="lazy" width="960" height="540" src="./west-meadow.webp" alt="Crows above West meadow with the mountains beyond."><span aria-hidden="true">↗</span></a></figure></div>
+    </article>
+<article id="release-17" data-version="17" data-type="notes" aria-labelledby="title-17">
+    <div class="kicker"><a href="#release-17" aria-label="Link to release 17">Release 17</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-17">Passing close to a fledgling</h2>
+    <div class="entry"><div class="copy"><p>Watch the owl look home with a catch and fold one wing as it passes a fledgling. The camera turns more gently when you take off or follow a sound.</p><a href="../scenes/#scene-voices">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-16" data-version="16" data-type="notes" aria-labelledby="title-16">
+    <div class="kicker"><a href="#release-16" aria-label="Link to release 16">Release 16</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-16">A handoff at the nest</h2>
+    <div class="entry"><div class="copy"><p>See the handoff as you land at the nest and follow a fledgling back from a hunt. Guided flights bank earlier and the owl draws in its wingtips in tight gaps.</p><a href="../scenes/#scene-provision">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-15" data-version="15" data-type="notes" aria-labelledby="title-15">
+    <div class="kicker"><a href="#release-15" aria-label="Link to release 15">Release 15</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-15">A fledgling’s first hunt</h2>
+    <div class="entry"><div class="copy"><p>Follow a young owl’s first hunt from the branch to the grass. New field guide notes cover rest, shelter and the family flight.</p><a href="../scenes/#scene-branches">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-14" data-version="14" data-type="notes" aria-labelledby="title-14">
+    <div class="kicker"><a href="#release-14" aria-label="Link to release 14">Release 14</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-14">Two voices at the fork</h2>
+    <div class="entry"><div class="copy"><p>Act IV · Call to both fledglings and follow the higher reply. Watch the valley change as they grow.</p><a href="../scenes/#scene-voices">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-13" data-version="13" data-type="notes" aria-labelledby="title-13">
+    <div class="kicker"><a href="#release-13" aria-label="Link to release 13">Release 13</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-13">Shelter on the ridge</h2>
+    <div class="entry"><div class="copy"><p>Rain sweeps in over the ridge. Find cover under pine branches or watch the storm pass from the hollow.</p><a href="../scenes/#scene-squall">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-12" data-version="12" data-type="notes" aria-labelledby="title-12">
+    <div class="kicker"><a href="#release-12" aria-label="Link to release 12">Release 12</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-12">Day roost</h2>
+    <div class="entry"><div class="copy"><p>Day roost · Adults doze upright and tuck a foot. The youngest owlets lie down in the nest. A call wakes them.</p><a href="../scenes/#scene-nap">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-11" data-version="11" data-type="notes" aria-labelledby="title-11">
+    <div class="kicker"><a href="#release-11" aria-label="Link to release 11">Release 11</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-11">Choosing a nest</h2>
+    <div class="entry"><div class="copy"><p>Choose a nest together after the river flight. Inspect the lower hollow, or settle in the upper fork.</p><a href="../scenes/#scene-roost">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-10" data-version="10" data-type="notes" aria-labelledby="title-10">
+    <div class="kicker"><a href="#release-10" aria-label="Link to release 10">Release 10</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-10">A gift at the fork</h2>
+    <div class="entry"><div class="copy"><p>Act II · Offer a catch at the fork or answer her call. Share a quiet roost after your flight.</p><a href="../scenes/#scene-duet">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-9" data-version="9" data-type="video" aria-labelledby="title-9">
+    <div class="kicker"><a href="#release-9" aria-label="Link to release 9">Release 09</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-9">The red-tail at dawn</h2>
+    <div class="entry"><div class="copy"><p>A red-tailed hawk circles the nest at dawn. Fly out to intercept it or call as it dives.</p><a href="../scenes/#scene-hawk">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./redtail.mp4" aria-label="Play video · The red-tail at dawn">
+        <img loading="lazy" src="./redtail.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:08</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="A first interception above the meadow."><track kind="captions" label="English" srclang="en" data-src="./redtail.vtt"></video>
+      <figcaption>A first interception above the meadow.</figcaption>
+    </figure></div>
+    </article>
+<article id="release-8" data-version="8" data-type="notes" aria-labelledby="title-8">
+    <div class="kicker"><a href="#release-8" aria-label="Link to release 8">Release 08</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-8">At first light</h2>
+    <details><summary>Story spoiler · Original ending</summary><div class="entry"><div class="copy"><p>Act V · Together. At first light, call from the old fork and fly over the river with both young.</p><p>This was the first version of the family flight. Winter later became Act V, moving the flight to Act VI.</p><a href="../scenes/#scene-together">Play this scene <span aria-hidden="true">↗</span></a></div></div></details>
+    </article>
+<article id="release-7" data-version="7" data-type="photo" aria-labelledby="title-7">
+    <div class="kicker"><a href="#release-7" aria-label="Link to release 7">Release 07</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-7">First branches</h2>
+    <div class="entry"><div class="copy"><p>Act IV · Under Your Wing. Call the owlets across the branches. Give the younger one a moment.</p><a href="../scenes/#scene-branches">Play this scene <span aria-hidden="true">↗</span></a></div><figure><a class="still" href="./brood.webp" aria-label="View full image · Two downy owlets together in the fork."><img loading="lazy" width="960" height="540" src="./brood.webp" alt="Two downy owlets together in the fork."><span aria-hidden="true">↗</span></a></figure></div>
+    </article>
+<article id="release-6" data-version="6" data-type="notes" aria-labelledby="title-6">
+    <div class="kicker"><a href="#release-6" aria-label="Link to release 6">Release 06</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-6">Smoother takeoffs</h2>
+    <div class="entry"><div class="copy"><p>Smoother takeoffs and fewer pauses as you feed the owlets.</p><p>Feathers and feeding materials load before your first trip back to the nest.</p></div></div>
+    </article>
+<article id="release-5" data-version="5" data-type="photo" aria-labelledby="title-5">
+    <div class="kicker"><a href="#release-5" aria-label="Link to release 5">Release 05</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-5">Finding a perch</h2>
+    <div class="entry"><div class="copy"><p>The flight lesson gives you time to bank, flap and glide before suggesting a perch.</p></div><figure><a class="still" href="./flight.webp" aria-label="View full image · Wings spread in a glide over the river."><img loading="lazy" width="960" height="540" src="./flight.webp" alt="Wings spread in a glide over the river."><span aria-hidden="true">↗</span></a></figure></div>
+    </article>
+<article id="release-4" data-version="4" data-type="notes" aria-labelledby="title-4">
+    <div class="kicker"><a href="#release-4" aria-label="Link to release 4">Release 04</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-4">A night to yourself</h2>
+    <div class="entry"><div class="copy"><p>Courtship starts the morning after your first meal. You can call as soon as you wake.</p><a href="../scenes/#scene-courtship">Play this scene <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+<article id="release-3" data-version="3" data-type="photo" aria-labelledby="title-3">
+    <div class="kicker"><a href="#release-3" aria-label="Link to release 3">Release 03</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-3">Weight in your talons</h2>
+    <div class="entry"><div class="copy"><p>Prey swings in your talons as you bank and settles when you land.</p><a href="../scenes/#scene-provision">Play this scene <span aria-hidden="true">↗</span></a></div><figure><a class="still" href="./carry.webp" aria-label="View full image · A rabbit hangs from both feet on the flight home."><img loading="lazy" width="960" height="540" src="./carry.webp" alt="A rabbit hangs from both feet on the flight home."><span aria-hidden="true">↗</span></a></figure></div>
+    </article>
+<article id="release-2" data-version="2" data-type="video" aria-labelledby="title-2">
+    <div class="kicker"><a href="#release-2" aria-label="Link to release 2">Release 02</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-2">Music over the river</h2>
+    <div class="entry"><div class="copy"><p>Music stays with you for the whole river flight.</p><a href="../scenes/#scene-duet">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./duet.mp4" aria-label="Play video · Music over the river">
+        <img loading="lazy" src="./duet.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:11</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="The courtship flight follows the bend in the river."><track kind="captions" label="English" srclang="en" data-src="./duet.vtt"></video>
+      <figcaption>The courtship flight follows the bend in the river.</figcaption>
+    </figure></div>
+    </article>
+<article id="release-1" data-version="1" data-type="notes" aria-labelledby="title-1">
+    <div class="kicker"><a href="#release-1" aria-label="Link to release 1">Release 01</a><time datetime="2026-12-15">Dec 15, 2026</time></div>
+    <h2 id="title-1">First flight</h2>
+    <div class="entry"><div class="copy"><p>Flight practice comes before hunting. You can turn freely at the nest again.</p><p>The opening lessons introduced banking and gliding. From a perch, turn to look around the tree or look down into the nest.</p><a href="../flight/">Try first flight <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+    </main><footer class="wrap"><a href="../">Back to Noctua</a><a href="#top">Back to top ↑</a></footer><script>// A poster is a direct link if scripts are disabled. No video or track
+// request until someone chooses to play that particular clip.
+const notes = Array.from(document.querySelectorAll('article'))
+const search = document.querySelector('#search')
+const filters = Array.from(document.querySelectorAll('[data-filter]'))
+const films = Array.from(document.querySelectorAll('video'))
+let current = 'all'
+function select(filter) {
+  current = filter
+  for (const button of filters) button.setAttribute('aria-pressed', String(button.dataset.filter === current))
+  const term = search.value.trim().toLowerCase().replace(/^#/, '')
+  let visible = 0
+  for (const note of notes) {
+    const matches = /^\d+$/.test(term)
+      ? Number(note.dataset.version) === Number(term)
+      : note.textContent.toLowerCase().includes(term)
+    note.hidden = !matches || (filter !== 'all' && note.dataset.type !== filter)
+    if (note.hidden) note.querySelector('video')?.pause()
+    else visible++
+  }
+  document.querySelector('#count').textContent = visible + (visible === 1 ? ' release' : ' releases')
+  document.querySelector('#empty').hidden = visible > 0
+}
+function apply(filter) {
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  const pinned = document.querySelector('.tools').getBoundingClientRect().top <= 1
+  select(filter)
+  if (pinned) document.querySelector('main').scrollIntoView()
+}
+function clear() {
+  search.value = ''
+  apply('all')
+  search.focus()
+}
+document.querySelector('.tools').hidden = false
+filters.forEach((button) => button.addEventListener('click', () => apply(button.dataset.filter)))
+search.addEventListener('input', () => apply(current))
+document.querySelector('#reset').addEventListener('click', clear)
+select('all')
+for (const video of films) {
+  const poster = video.previousElementSibling
+  poster.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    video.src = poster.href
+    const captions = video.querySelector('track')
+    captions.src = captions.dataset.src
+    video.hidden = false
+    poster.hidden = true
+    video.focus({ preventScroll: true })
+    video.play().catch((error) => {
+      if (error.name === 'NotSupportedError') {
+        video.hidden = true
+        poster.hidden = false
+        poster.replaceWith(poster.cloneNode(true))
+      }
+    })
+  })
+  video.addEventListener('play', () => {
+    for (const other of films) if (other !== video && !other.paused) other.pause()
+  })
+  const spoiler = video.closest('details')
+  spoiler?.addEventListener('toggle', () => {
+    if (!spoiler.open) video.pause()
+  })
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) for (const video of films) video.pause()
+})
+</script></body></html>
