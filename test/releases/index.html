@@ -342,6 +342,11 @@ summary {
   width: fit-content;
   padding: 8px 0;
 }
+.extra {
+  margin-top: 24px;
+  border-top: 1px solid #f1eee324;
+  padding-top: 10px;
+}
 details[open] summary {
   margin-bottom: 14px;
 }
@@ -483,8 +488,29 @@ footer {
     <label><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M13 13l5.5 5.5"/></svg><input id="search" type="search" placeholder="Search releases" aria-label="Search releases" autocomplete="off"></label>
     <span id="count" role="status"></span></div>
     <p id="empty" hidden>No releases match. <button id="reset">Clear filters</button></p>
-    <article id="release-50" data-version="50" data-type="video" aria-labelledby="title-50">
-    <div class="kicker"><a href="#release-50" aria-label="Link to release 50">Release 50</a><time datetime="2026-12-16">Dec 16, 2026</time><b>Latest</b></div>
+    <article id="release-51" data-version="51" data-type="video" aria-labelledby="title-51">
+    <div class="kicker"><a href="#release-51" aria-label="Link to release 51">Release 51</a><time datetime="2026-12-16">Dec 16, 2026</time><b>Latest</b></div>
+    <h2 id="title-51">Dodge and strike</h2>
+    <div class="entry"><div class="copy"><p>Your first fight pauses for a dodge and a talon strike. Listen for a change in the music and watch for folded wings.</p><p>A close pass can hurt you. Save your strength for the next dive, and keep calling from the fork during a raid.</p><p>Try Crows overhead or The last defence in Playable scenes. Both flights are in the release notes.</p><p>After supper, take off and watch the crows. Press F to bank away and E as one crosses your wing. On Steam Deck use B and R2, on Xbox use B and RT, and on DualSense use Circle and R2. On touch, tap Dodge and Strike.</p><a href="../scenes/#scene-mob">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./crows.mp4" aria-label="Play video · Dodge and strike">
+        <img loading="lazy" src="./crows.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:24</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="The first two passes over the meadow with Xbox controls."><track kind="captions" label="English" srclang="en" data-src="./crows.vtt"></video>
+      <figcaption>The first two passes over the meadow with Xbox controls.</figcaption>
+    </figure></div><details class="extra"><summary>Final spring · Watch or play the last defence</summary><div class="entry"><div class="copy"><p>At the old fork, wait for a full dive. Hold back if the hawk pulls up. Four counters drive it off. Three clean hits can bring you down. If you fall, retry at the fork with the same family and season.</p><a href="../scenes/#scene-stand">Play this scene <span aria-hidden="true">↗</span></a></div><figure>
+      <a class="poster" href="./last-defence.mp4" aria-label="Play video · The red-tail returns">
+        <img loading="lazy" src="./last-defence.webp" alt="" width="960" height="540">
+        <span class="play"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path fill="currentColor" d="M6 3.7a1 1 0 0 1 1.5-.86l14 8.3a1 1 0 0 1 0 1.72l-14 8.3A1 1 0 0 1 6 20.3Z"/></svg></span>
+        <span class="duration">0:33</span>
+      </a>
+      <video hidden controls playsinline preload="none" aria-label="The full encounter at the old fork with DualSense controls."><track kind="captions" label="English" srclang="en" data-src="./last-defence.vtt"></video>
+      <figcaption>The full encounter at the old fork with DualSense controls.</figcaption>
+    </figure></div></details>
+    </article>
+<article id="release-50" data-version="50" data-type="video" aria-labelledby="title-50">
+    <div class="kicker"><a href="#release-50" aria-label="Link to release 50">Release 50</a><time datetime="2026-12-16">Dec 16, 2026</time></div>
     <h2 id="title-50">Learning to fly</h2>
     <div class="entry"><div class="copy"><p>First flight now pauses for each move. Explore on your own, then press the right stick or Enter when hungry to land for a practice hunt.</p><p>Steam Deck, Xbox and DualSense prompts follow the controller you use. Change Button icons in Settings if needed.</p><p>Prey can break sideways. Watch hunger, health and stamina, and keep a meal for yourself before a long rest.</p><p>Crows wait until you’ve eaten. Listen for a fresh rustle and glide in quietly. Once the talons come forward, even a guided dive can miss a sharp turn. Eating restores energy. Rest on a branch after a meal to recover from injury. At home, you can share food or keep your catch. If you fall, retry from your last perch with the season intact.</p><a href="../flight/">Try first flight <span aria-hidden="true">↗</span></a></div><figure>
       <a class="poster" href="./flight-lesson.mp4" aria-label="Play video · Learning to fly">
@@ -862,7 +888,7 @@ function select(filter) {
       ? Number(note.dataset.version) === Number(term)
       : note.textContent.toLowerCase().includes(term)
     note.hidden = !matches || (filter !== 'all' && note.dataset.type !== filter)
-    if (note.hidden) note.querySelector('video')?.pause()
+    if (note.hidden) note.querySelectorAll('video').forEach((video) => video.pause())
     else visible++
   }
   document.querySelector('#count').textContent = visible + (visible === 1 ? ' release' : ' releases')
