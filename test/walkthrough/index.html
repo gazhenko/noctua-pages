@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#101816" />
+    <link rel="icon" href="../releases/icon.svg" />
+    <title>The great storm · Noctua walkthrough</title>
+    <meta
+      name="description"
+      content="Follow both rescue flights to Oxbow Pine. The full 1:50 walkthrough has optional English captions and one bright flash at 0:11."
+    />
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url('../releases/inter.woff2') format('woff2');
+        font-weight: 100 900;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: SourceSerif;
+        src: url('../releases/source-serif-4.woff2') format('woff2');
+        font-weight: 200 900;
+        font-display: swap;
+      }
+      :root {
+        color-scheme: dark;
+        --gold: #e8ca96;
+        --cream: #faf1dd;
+        --muted: #b6c4bc;
+        --line: #c6d6c62b;
+        background: #101816;
+        color: var(--cream);
+        font:
+          415 14px/1.45 Inter,
+          system-ui,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: auto;
+        width: min(94%, 1040px);
+        padding: env(safe-area-inset-top) max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+          max(6px, env(safe-area-inset-left));
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      .brand {
+        font:
+          390 1.65rem/1.12 SourceSerif,
+          Georgia,
+          serif;
+        letter-spacing: -0.033em;
+      }
+      a {
+        color: var(--gold);
+        text-decoration: none;
+      }
+      a:hover,
+      button:hover span {
+        color: var(--cream);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      button,
+      select {
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+      header,
+      footer,
+      .options {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        min-height: 66px;
+        font-size: 0.93rem;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      header a,
+      footer a,
+      #download {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+      }
+      .brand {
+        color: var(--cream);
+        font-size: 1.8rem;
+      }
+      .kicker {
+        margin: clamp(20px, 4vh, 38px) 0 5px;
+        text-transform: uppercase;
+        font-size: 0.76rem;
+        letter-spacing: 0.17em;
+        color: var(--gold);
+        font-weight: 550;
+      }
+      h1 {
+        font-size: clamp(34px, 6vw, 58px);
+      }
+      .warning {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        margin: 10px 0 17px;
+        font-size: 0.93rem;
+        color: #d6dfd9;
+      }
+      .warning svg {
+        color: var(--gold);
+        flex: none;
+      }
+      #player {
+        width: 100%;
+        aspect-ratio: 16/9;
+        background: #080e0c;
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      #cover,
+      #cover img,
+      video {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #cover {
+        position: relative;
+        color: var(--cream);
+        font-variant-numeric: tabular-nums;
+      }
+      #cover:focus-visible,
+      video:focus-visible {
+        outline-offset: -4px;
+      }
+      .play,
+      .duration {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        background: #09100ed6;
+      }
+      .play {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: clamp(54px, 8vw, 80px);
+        aspect-ratio: 1;
+        border: 1px solid #f7ebd1ba;
+        border-radius: 50%;
+      }
+      #cover:hover .play {
+        background: #101816;
+        color: var(--gold);
+      }
+      .duration {
+        bottom: 12px;
+        right: 12px;
+        border-radius: 4px;
+        padding: 3px 9px;
+        font-size: 0.92rem;
+      }
+      .options {
+        border-bottom: 1px solid var(--line);
+        padding: 7px 0 10px;
+        font-size: 0.96rem;
+      }
+      select {
+        min-height: 44px;
+        background: #192521;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 0 9px;
+      }
+      #problem:not(:empty) {
+        padding-top: 12px;
+      }
+      #chapters {
+        margin: 21px 0 27px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-top: 15px;
+      }
+      button {
+        background: none;
+        border: 0;
+        text-align: left;
+        padding: 0;
+        line-height: 1.35;
+      }
+      button img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 6px;
+      }
+      button span {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 3px;
+        margin-top: 8px;
+      }
+      small {
+        font-size: 0.88rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      footer {
+        color: var(--muted);
+        border-top: 1px solid var(--line);
+      }
+      @media (max-width: 790px) {
+        .kicker {
+          margin-top: 20px;
+        }
+        #chapters {
+          margin-bottom: 19px;
+        }
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 18px 12px;
+        }
+        header,
+        footer {
+          font-size: 0.87rem;
+          min-height: 56px;
+        }
+        .options,
+        .warning,
+        button {
+          font-size: 0.9rem;
+        }
+      }
+      @media (max-width: 359px) {
+        button span {
+          display: block;
+        }
+        small {
+          display: block;
+          margin-top: 3px;
+        }
+      }
+      @media (orientation: landscape) and (max-height: 550px) {
+        #player {
+          max-width: 177.77vh;
+          max-width: 177.77dvh;
+          margin: auto;
+        }
+        header {
+          min-height: 44px;
+        }
+        .kicker {
+          margin: 9px 0 4px;
+        }
+        h1 {
+          font-size: 30px;
+        }
+        .warning {
+          margin: 6px 0 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="../"><img src="../releases/icon.svg" width="32" height="32" alt="" />Noctua</a>
+      <a href="../releases/#release-59">Release notes <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <p class="kicker">Gameplay walkthrough</p>
+      <h1>The great storm</h1>
+      <p class="warning" id="warning">
+        <svg
+          width="15"
+          height="18"
+          viewBox="0 0 16 20"
+          stroke="currentColor"
+          stroke-width="1.4"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path stroke-linejoin="round" d="M9.9 1 1 12h6l-1 7 9-11H9z" />
+        </svg>
+        One bright flash and thunder at 0:11.
+      </p>
+      <div id="player">
+        <a
+          id="cover"
+          href="../releases/storm-walkthrough.mp4"
+          aria-label="Play the full walkthrough, 1 minute 50 seconds"
+          aria-describedby="warning"
+        >
+          <img
+            src="../releases/storm-walkthrough.webp"
+            alt="Two downy owlets face their father on the broken tree."
+            width="1536"
+            height="864"
+            fetchpriority="high"
+          />
+          <span class="play"
+            ><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+              <path d="M6 4q0-2 2-1l13 8q2 1 0 2L8 21q-2 1-2-1Z" /></svg
+          ></span>
+          <span class="duration">1:50</span>
+        </a>
+        <video
+          hidden
+          playsinline
+          controls
+          preload="none"
+          aria-label="The great storm, full walkthrough"
+          aria-describedby="warning"
+        >
+          <track kind="captions" srclang="en" label="English" src="../releases/storm-walkthrough.vtt" />
+        </video>
+      </div>
+      <p id="problem" role="status"></p>
+      <div class="options">
+        <select hidden id="quality" aria-label="Video quality and file size">
+          <option value="../releases/storm-walkthrough.mp4">1080p · 91.5 MB</option>
+          <option value="../releases/storm-walkthrough-720.mp4">720p · 43.7 MB</option>
+        </select>
+        <a id="download" href="../releases/storm-walkthrough.mp4" download="Noctua-The-Great-Storm.mp4"
+          >Download
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4" />
+          </svg>
+        </a>
+      </div>
+      <section id="chapters" hidden aria-labelledby="jump">
+        <h2 id="jump">Chapters</h2>
+        <div class="grid">
+          <button data-start="17.1">
+            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-nest.webp" /><span
+              >After the flash<small>0:17</small></span
+            >
+          </button>
+          <button data-start="33.3">
+            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-crossing.webp" /><span
+              >Carry the elder<small>0:33</small></span
+            >
+          </button>
+          <button data-start="70.55">
+            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-return.webp" /><span
+              >Second crossing<small>1:10</small></span
+            >
+          </button>
+          <button data-start="80.42">
+            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-search.webp" /><span
+              >Follow the cry<small>1:20</small></span
+            >
+          </button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>60 fps · English captions</span>
+      <a href="../scenes/#scene-relocate">Play the rescue <span aria-hidden="true">↗</span></a>
+    </footer>
+    <script>
+      const video = document.querySelector('video')
+      const cover = document.querySelector('#cover')
+      const downloadLink = document.querySelector('#download')
+      const quality = document.querySelector('#quality')
+      const chapters = document.querySelector('#chapters')
+      const problem = document.querySelector('#problem')
+
+      // Set the source only on a play gesture. An open tab costs no video
+      // data until someone taps the cover or a chapter.
+      function loadAt(seconds) {
+        problem.textContent = ''
+        video.src = downloadLink.href
+        video.preload = 'metadata'
+        video.currentTime = seconds
+        video.hidden = false
+        cover.hidden = true
+      }
+      function play() {
+        video.play().catch((error) => {
+          if (error.name === 'NotAllowedError') problem.textContent = 'Press Play in the video to begin.'
+        })
+      }
+      function start(seconds) {
+        if (video.hidden) loadAt(seconds)
+        else video.currentTime = seconds
+        // Keep play in the tap handler for mobile browsers.
+        play()
+        video.focus({ preventScroll: true })
+        frameVideo()
+      }
+      function frameVideo() {
+        if (video.hidden) return
+        const box = video.getBoundingClientRect()
+        if (box.top < 0 || box.bottom > innerHeight) video.scrollIntoView({ block: 'center' })
+      }
+      // On rotation the phone's new height can leave the native controls below the fold.
+      matchMedia('(orientation: landscape)').addEventListener('change', () =>
+        requestAnimationFrame(frameVideo),
+      )
+      cover.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        start(0)
+      })
+      for (const button of chapters.querySelectorAll('button')) {
+        button.addEventListener('click', () => start(Number(button.dataset.start)))
+      }
+      function changeQuality() {
+        downloadLink.href = cover.href = quality.value
+        if (video.hidden) return
+        const running = !video.paused
+        const time = video.ended ? 0 : video.currentTime
+        const speed = video.playbackRate
+        loadAt(time)
+        video.playbackRate = speed
+        if (running) play()
+      }
+      video.addEventListener('error', () => {
+        video.hidden = true
+        cover.hidden = false
+        problem.textContent = 'Playback stopped. Try the other quality or download the film.'
+      })
+      video.addEventListener('playing', () => (problem.textContent = ''))
+      quality.addEventListener('change', changeQuality)
+      if (navigator.connection?.saveData) quality.selectedIndex = 1
+      changeQuality()
+      quality.hidden = chapters.hidden = false
+    </script>
+  </body>
+</html>
