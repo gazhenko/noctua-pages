@@ -9,7 +9,7 @@
     <title>The great storm · Noctua walkthrough</title>
     <meta
       name="description"
-      content="Follow both rescue flights to Oxbow Pine. The full 1:50 walkthrough has optional English captions and one bright flash at 0:11."
+      content="Follow both rescue flights to Oxbow Pine. The full 2:04 walkthrough has optional English captions and one bright flash at 0:11."
     />
     <style>
       @font-face {
@@ -205,7 +205,7 @@
       }
       .grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 16px;
         margin-top: 15px;
       }
@@ -293,7 +293,7 @@
   <body>
     <header>
       <a class="brand" href="../"><img src="../releases/icon.svg" width="32" height="32" alt="" />Noctua</a>
-      <a href="../releases/#release-59">Release notes <span aria-hidden="true">↗</span></a>
+      <a href="../releases/#release-60">Release notes <span aria-hidden="true">↗</span></a>
     </header>
     <main>
       <p class="kicker">Gameplay walkthrough</p>
@@ -315,12 +315,12 @@
       <div id="player">
         <a
           id="cover"
-          href="../releases/storm-walkthrough.mp4"
-          aria-label="Play the full walkthrough, 1 minute 50 seconds"
+          href="../releases/storm-walkthrough.mp4?v=60"
+          aria-label="Play the full walkthrough, 2 minutes 4 seconds"
           aria-describedby="warning"
         >
           <img
-            src="../releases/storm-walkthrough.webp"
+            src="../releases/storm-walkthrough.webp?v=60"
             alt="Two downy owlets face their father on the broken tree."
             width="1536"
             height="864"
@@ -330,7 +330,7 @@
             ><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
               <path d="M6 4q0-2 2-1l13 8q2 1 0 2L8 21q-2 1-2-1Z" /></svg
           ></span>
-          <span class="duration">1:50</span>
+          <span class="duration">2:04</span>
         </a>
         <video
           hidden
@@ -340,16 +340,16 @@
           aria-label="The great storm, full walkthrough"
           aria-describedby="warning"
         >
-          <track kind="captions" srclang="en" label="English" src="../releases/storm-walkthrough.vtt" />
+          <track kind="captions" srclang="en" label="English" src="../releases/storm-walkthrough.vtt?v=60" />
         </video>
       </div>
       <p id="problem" role="status"></p>
       <div class="options">
         <select hidden id="quality" aria-label="Video quality and file size">
-          <option value="../releases/storm-walkthrough.mp4">1080p · 91.5 MB</option>
-          <option value="../releases/storm-walkthrough-720.mp4">720p · 43.7 MB</option>
+          <option value="../releases/storm-walkthrough.mp4?v=60">1080p · 92.1 MB</option>
+          <option value="../releases/storm-walkthrough-60-720.mp4">720p · 45.4 MB</option>
         </select>
-        <a id="download" href="../releases/storm-walkthrough.mp4" download="Noctua-The-Great-Storm.mp4"
+        <a id="download" href="../releases/storm-walkthrough.mp4?v=60" download="Noctua-The-Great-Storm.mp4"
           >Download
           <svg
             width="17"
@@ -364,27 +364,41 @@
           </svg>
         </a>
       </div>
+      <p id="whole" hidden><a href="./">Watch from the beginning</a></p>
       <section id="chapters" hidden aria-labelledby="jump">
         <h2 id="jump">Chapters</h2>
         <div class="grid">
-          <button data-start="17.1">
-            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-nest.webp" /><span
+          <button data-start="17.1" data-scene="after">
+            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-nest.webp?v=60" /><span
               >After the flash<small>0:17</small></span
             >
           </button>
           <button data-start="33.3">
-            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-crossing.webp" /><span
-              >Carry the elder<small>0:33</small></span
-            >
+            <img
+              width="384"
+              height="216"
+              alt=""
+              src="../releases/storm-walkthrough-crossing.webp?v=60"
+            /><span>Carry the elder<small>0:33</small></span>
           </button>
           <button data-start="70.55">
-            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-return.webp" /><span
+            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-return.webp?v=60" /><span
               >Second crossing<small>1:10</small></span
             >
           </button>
           <button data-start="80.42">
-            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-search.webp" /><span
+            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-search.webp?v=60" /><span
               >Follow the cry<small>1:20</small></span
+            >
+          </button>
+          <button data-start="88.46" data-scene="grass">
+            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-grass.webp?v=60" /><span
+              >In the grass<small>1:28</small></span
+            >
+          </button>
+          <button data-start="107.36" data-scene="home">
+            <img width="384" height="216" alt="" src="../releases/storm-walkthrough-home.webp?v=60" /><span
+              >The flight home<small>1:47</small></span
             >
           </button>
         </div>
@@ -401,6 +415,26 @@
       const quality = document.querySelector('#quality')
       const chapters = document.querySelector('#chapters')
       const problem = document.querySelector('#problem')
+
+      // A shared scene opens on its own still, without playing or
+      // transferring the film before a tap.
+      const scene = [...chapters.querySelectorAll('button[data-scene]')].find(
+        (button) => button.dataset.scene === location.hash.slice(1),
+      )
+      const from = scene ? Number(scene.dataset.start) : 0
+      if (scene) {
+        const label = scene.querySelector('span').firstChild.textContent.trim()
+        const time = scene.querySelector('small').textContent
+        cover.setAttribute('aria-label', 'Play ' + label + ' from ' + time)
+        cover.querySelector('.duration').textContent = time + ' / 2:04'
+        if (scene.dataset.scene === 'grass') {
+          const still = cover.querySelector('img')
+          still.src = scene.querySelector('img').src
+          still.alt = 'The father listens in the rain.'
+        }
+        document.querySelector('.kicker').textContent = 'Chapter · ' + label
+        document.querySelector('#whole').hidden = false
+      }
 
       // Set the source only on a play gesture. An open tab costs no video
       // data until someone taps the cover or a chapter.
@@ -437,13 +471,14 @@
       cover.addEventListener('click', (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
         event.preventDefault()
-        start(0)
+        start(from)
       })
       for (const button of chapters.querySelectorAll('button')) {
         button.addEventListener('click', () => start(Number(button.dataset.start)))
       }
       function changeQuality() {
-        downloadLink.href = cover.href = quality.value
+        downloadLink.href = quality.value
+        cover.href = quality.value + (from ? '#t=' + from : '')
         if (video.hidden) return
         const running = !video.paused
         const time = video.ended ? 0 : video.currentTime
