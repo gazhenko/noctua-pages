@@ -141,6 +141,8 @@ The trailer follows the valley, the flight together and the young owls’ first 
 
 Three.js is distributed under the MIT license. Inter and Source Serif 4 are distributed under the SIL Open Font License. Their notices are included in `dist/licenses.txt` and in the portable HTML file. No network requests are needed during offline play.
 
+The [full season player](https://noctua.gazhenko.dev/test/walkthrough/season/) uses native HLS where available on Apple devices and a local copy of [hls.js](https://github.com/video-dev/hls.js) for other supported browsers. Its [license notice](https://noctua.gazhenko.dev/test/walkthrough/season/licenses.txt) ships with the player. The individual MP4s also work without the library.
+
 
 three
 The MIT License
