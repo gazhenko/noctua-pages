@@ -1,10 +1,42 @@
 # Noctua field references and credits
 
+## The photographed landscape
+
+The field guide includes ten photographs of Grand Teton National Park, Wyoming, resized for the screen. The skyline uses the first four photographs’ isolated ridgelines and rock detail, reprojected around the fictional valley and relit for the weather and time of day. The arrangement of the peaks and the terrain you can fly through are fictional.
+
+- [Teton Range from Blacktail Butte](<https://commons.wikimedia.org/wiki/File:Teton_Range_from_Blacktail_Butte_(48876975761).jpg>) by National Park Service / Adams, public domain.
+- [Leigh Lake panorama facing west](https://commons.wikimedia.org/wiki/File:Leigh_Lake_panorama_facing_west_20100913.jpg) by Mark Wagner, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/).
+- [Grand Tetons Panorama1](https://commons.wikimedia.org/wiki/File:Grand_Tetons_Panorama1.jpg) by Brian Gratwicke, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+- [Teton Range Panorama Spring](<https://commons.wikimedia.org/wiki/File:Teton_Range_Panorama_Spring_(52111822752).jpg>) by National Park Service / A. Falgoust, public domain.
+- [Oxbow Bend Fall](<https://commons.wikimedia.org/wiki/File:Oxbow_Bend_Fall_(54485677673).jpg>) and [Snake River Overlook](<https://commons.wikimedia.org/wiki/File:Snake_River_Overlook_(54485598639).jpg>) by National Park Service / M. Nall, public domain.
+- [Wildflowers on Paintbrush Divide](<https://commons.wikimedia.org/wiki/File:Wildflowers_on_Paintbrush_Divide_(53503211876).jpg>) by National Park Service / T. Chavis, public domain.
+- [Fall 2021](<https://commons.wikimedia.org/wiki/File:Fall_2021_(51548035065).jpg>) by National Park Service / J. Bonney, public domain.
+- [Golden aspen grove](https://www.nps.gov/common/uploads/structured_data/76F3A882-92C5-6461-BBDE447526E869F8.jpg) by the National Park Service, credited in the [park gallery](https://www.nps.gov/grte/index.htm). A strip of bark below the bright fork was straightened, corrected for lighting and blended at the edges for the moving 3D trunks.
+- [Paintbrush Canyon and Cascade Canyon](https://www.nps.gov/common/uploads/cropped_image/primary/C79C6DD1-D7D9-D2E3-90168EEB15C1027C.jpg?mode=crop&quality=90&width=1300) by National Park Service / J. Bonney, public domain. The [park’s loop trail photograph](https://www.nps.gov/thingstodo/paintbrushcascade.htm) guided the pale scree, low plants and exposed rock above the trees.
+
+[Justin Katz’s autumn grove](https://vastphotos.com/photo/grand-teton-aspen-grove-by-justin-katz) provided a visual reference for the changes in the bark near the ground. The game uses the National Park Service photograph for the surface.
+
+Four conifers from the Blacktail Butte photograph also appear as distant crowns. Two smaller sections of that photograph supply surface detail on the cliffs and in the meadow. The preparation tool removes broad changes in illumination and blends the opposite edges so the grain can repeat. Isolated shrubs and trees from Oxbow Bend, Snake River Overlook and Fall 2021 supply the distant willow and aspen silhouettes. Their colour changes with the season.
+
+A portion of the [USGS 3D Elevation Program, 1/3 arc-second digital elevation model](https://data.usgs.gov/datacatalog/data/USGS%3A3a81321b-c153-416f-98b7-cc8e5f0e17c3) supplies the topography outside the playable area. The preparation tool crops [tile N44W111](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n44w111/USGS_13_n44w111.tif), resamples the heights and derives a second map of fine ridges. Both are fitted to the fictional valley. The elevation data are in the public domain.
+
+The sky blends logarithmically encoded upper hemispheres from [Kloofendal 38° Partly Cloudy](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky), [Kloofendal Overcast](https://polyhaven.com/a/kloofendal_overcast_puresky), [Qwantani Sunset](https://polyhaven.com/a/qwantani_sunset_puresky) and [Qwantani Night](https://polyhaven.com/a/qwantani_night_puresky), photographed by Greg Zaal with sky editing and processing by Jarod Guest, via [Poly Haven, CC0](https://polyhaven.com/license).
+
+The wheel arches, body creases and proportions of the work truck follow the [side view of a green pickup](https://moviemachines.net/products/copy-of-1986-dodge-ram-pickup-1) and photographs of [long](https://topclassiccarsforsale.com/ford/650860-1986-ford-f150-4x4-single-cab-long-bed-4-wheel-drive-classic-ford-bullnose.html) and [short](https://topclassiccarsforsale.com/ford/706826-1986-ford-f-150-xlt-4x4-short-bed.html) beds. These served as visual references only. The game builds the vehicle from geometry.
+
+The photograph on page 5 of [Healthy Forests for Our Future](https://www.fs.usda.gov/nrs/pubs/jrnl/2021/nrs_2021_marx_001.pdf#page=5) informed the fit of the crew’s hard hats, protective glasses, hearing protection and reflective vests. The figures, equipment and clothing use original geometry. The photograph is credited to iStock in the guide and is not distributed in the game.
+
+The [National Park Service grass guide](https://www.nps.gov/grte/learn/nature/grasses.htm) and the [Forest Service description of meadow fescue](https://research.fs.usda.gov/feis/species-reviews/schpra) informed the mix of low bunches, dense seed heads and loosely branched panicles. These are original meshes and do not identify a particular stand or species.
+
 ## Animal and habitat
 
 The playable owl is modeled on a great horned owl (_Bubo virginianus_). Its broad wings, ear tufts, yellow eyes and white throat follow the [Cornell Lab identification guide](https://www.allaboutbirds.org/guide/Great_Horned_Owl/id). The adult's modeled wingspan of 1.34 m and mass of 1.37 kg are individual values chosen within the published ranges.
 
 The fictional valley places open hunting ground beside woodland and a river. Perch hunting, the dusk start, a reused stick nest and a diet including small rodents and rabbits draw on the [Cornell Lab life history](https://www.allaboutbirds.org/guide/Great_Horned_Owl/lifehistory). The call and higher-pitched answer reflect the exchange of territorial calls described in the [Cornell Lab sound guide](https://www.allaboutbirds.org/guide/Great_Horned_Owl/sounds).
+
+A [juvenile black bear in Grand Teton](https://www.nps.gov/grte/planyourvisit/images/Juvenile-Black-Bear_A.JPG) and [Joseph Filer’s photograph](https://www.josephfiler.com/images/xl/Black-Bear-5641.jpg) informed the broad muzzle, low eye position, ears and changes in coat colour. These photographs are visual references only.
+
+The diagonal sticks, uneven rim and hanging tips of the nest follow [photographs of a great horned owl nesting in a cottonwood](https://www.komar.org/faq/great-horned-owl-nest/). The game builds the sticks procedurally. These photographs are visual references only.
 
 For the short lift of the head, closing lids and pause before a second swallow, we studied the [Cornell Lab Bird Cams recording of a barred owl taking a mouse](https://www.youtube.com/watch?v=IlTHl_KpNwk). This is a related species. The timing and angle of the lift vary with the size of the game’s prey.
 
@@ -115,8 +147,15 @@ Grab3D publishes the [owl](https://grab3d.com/models/animals/owl/), [rabbit](htt
 
 The [raccoon mesh and maps from Mint](https://mint.gg/free-3d-models/raccoon) are [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The game adds a distance-driven climbing gait, fur, facial markings and eye reflections. The fox has an articulated neck, legs, ears and tail. The crows use separate feathered wings. The nest lining, bark flakes, loose feathers and supporting branches are generated in the game.
 
+The lake ice uses the [Ice 001](https://ambientcg.com/view?id=Ice001) normal and colour maps by ambientCG, distributed under [CC0](https://docs.ambientcg.com/license/). The game packs the cracks and surface relief into a single texture. The clear ice fringe and open channel follow views of [first light at Oxbow Bend](https://www.worldinprint.com/first-light-mount-moran-oxbow-bend-reflection-20648810.html) and [winter on the Snake River](https://travelwyoming.com/listing/oxbow-bend/2501/). The reference photographs are not distributed in the game.
+
 The following assets come from [Poly Haven under CC0](https://polyhaven.com/license). The preparation tools extract geometry, produce simplified meshes, sample foliage and convert the sky and surface textures.
 
+- [Ganges River Pebbles](https://polyhaven.com/a/ganges_river_pebbles) and [Marble Cliff 04](https://polyhaven.com/a/marble_cliff_04) by Amal Kumar provide colour and surface relief for the waterline, shallows and ledges.
+- [Lichen Rock](https://polyhaven.com/a/lichen_rock) by Rico Cilliers supplies flecks and relief on stones along the banks.
+- [Aerial Rocks 04](https://polyhaven.com/a/aerial_rocks_04), [Snow 02](https://polyhaven.com/a/snow_02) and [Rough Wood](https://polyhaven.com/a/rough_wood) by Rob Tuytel provide talus, snow and wood grain.
+- [Weed Plant 02](https://polyhaven.com/a/weed_plant_02), photographed by Rob Tuytel and modelled by Rico Cilliers. The meadow uses four leaves from the diffuse, normal and opacity maps, reoriented and masked to follow independently bending stems.
+- [Leafy Grass](https://polyhaven.com/a/leafy_grass) by Charlotte Baglioni adds low foliage to pasture. The paired ground normals use her Grass Ground and Rob Tuytel and Rico Cilliers’ Forest Ground 04.
 - [Belfast Sunset Pure Sky](https://polyhaven.com/a/belfast_sunset_puresky) supplies the upper hemisphere of the sky.
 - [Boulder 01](https://polyhaven.com/a/boulder_01) by Rico Cilliers provides the fractured stone, colour and normals at Rocky Outcrop.
 - [Rock face 03](https://polyhaven.com/a/rock_face_03) provides the colour and surface normals of exposed rock on the ridges.
@@ -129,7 +168,7 @@ The following assets come from [Poly Haven under CC0](https://polyhaven.com/lice
 
 The game has an original score. A 96-second arrangement accompanies the birds on their river circuit. The sound follows the pair, easing back during their calls and fading when they land. The game synthesizes the shorter variations for the nest and first flight, eggshell taps, chick peeps, impact sound, echoes and water response in Web Audio. The [International Owl Center’s great horned owl recordings and call descriptions](https://www.internationalowlcenter.org/ghovocalizations.html) informed the differences between close food calls, hoots and warnings. The game varies phrasing, pitch, level and pacing and moves the throat in time with the recorded syllables.
 
-The trailer follows the valley, the flight together and the young owls’ first flight with one continuous arrangement of those themes. The tutorial and story cues reprise the opening fourth of the river theme. These cues, the river score and the trailer share piano, strings, flute and harp samples from [Versilian Studios’ VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/), [CC0](https://github.com/sgossner/VSCO-2-CE). The Great Storm uses the same instruments in an original score. Two synchronized performances follow the crossing. The fall and the search in the grass have separate cues. The offline tools render the music. The game loads the finished stereo track when the birds find each other. The other edits keep the game’s music timing, including the silence after the loss. The films have optional English sound captions.
+The trailer follows the valley, the flight together and the young owls’ first flight with one continuous arrangement of those themes. The tutorial and story cues reprise the opening fourth of the river theme. These cues, the river score and the trailer share piano, strings, flute and harp samples from [Versilian Studios’ VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/), [CC0](https://github.com/sgossner/VSCO-2-CE). The Great Storm uses the same instruments in an original score. The two hatchings, the last scene and the fights have recorded cues of their own: a ladder of organ pipes and woodwinds for the eggs, a tolling bell for the loss, a suspense score for the hawk and a second for drums alone when crows mob the owl. `tools/story-score.mjs` assembles each from single recorded notes of the same library (strings, winds, brass, pipe organ, harp, bells and percussion), seats the players in one hall and renders the finished track. Nothing in these cues is synthesized. A fight score is one recording cut into two loops and seven gestures. The game lines them up with each pass: a riser crests as the birds cross, and a different gesture answers a counter, a wound and a miss. Two synchronized performances follow the crossing. The fall and the search in the grass have separate cues. The offline tools render the music. The game loads the finished stereo track when the birds find each other. The other edits keep the game’s music timing, including the silence after the loss. The films have optional English sound captions.
 
 - TRP, [Red-tailed hawk, isolated calls](https://freesound.org/people/TRP/sounds/616926/), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Two excerpts are filtered and placed at the hawk’s position.
 - Craig Smith, [R01-27-Great Horned Owl Hoot.wav](https://freesound.org/people/craigsmith/sounds/479588/), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The game uses two short, filtered sections of this recording and pitches the answer slightly higher.
