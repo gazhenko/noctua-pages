@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101614" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Noctua · Flight benchmark</title>
+    <meta
+      name="description"
+      content="Measure how smoothly Noctua runs on your hardware, from the first wingbeat to the aspens."
+    />
+    <meta property="og:title" content="Noctua · Flight benchmark" />
+    <meta property="og:image" content="https://noctua.gazhenko.dev/test/assets/roost.webp" />
+    <link rel="icon" href="../assets/icon-sFIM4_x9.svg" />
+    <script type="module" crossorigin src="../assets/benchmark-3OP8W5el.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-12_FTWSY.css">
+  </head>
+  <body>
+    <noscript>Enable JavaScript to run the flight benchmark.</noscript>
+    <main>
+      <div class="illustration"><img id="cover" src="../assets/roost-DD77eGJ7.webp" alt="" /></div>
+      <div class="page">
+        <header>
+          <div class="wordmark">
+            <svg
+              viewBox="0 0 38 32"
+              width="34"
+              height="30"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 1l13 7h8l13-7-4 10c2 6-2 14-13 19C8 25 4 17 6 11Z" />
+              <path d="m6 10 5-1 8 5 8-5 5 1M16 18l3 5 3-5" />
+              <circle cx="12.5" cy="15.5" r="2" fill="currentColor" />
+              <circle cx="25.5" cy="15.5" r="2" fill="currentColor" />
+            </svg>
+            Noctua
+          </div>
+          <a id="game">Play Noctua</a>
+          <button id="return" type="button" class="link" hidden>Return to game</button>
+        </header>
+        <section id="setup" aria-labelledby="title">
+          <h1 id="title" tabindex="-1">Flight benchmark</h1>
+          <p class="intro">
+            See how smoothly Noctua runs on your device. Share the test link to compare the same route on
+            other hardware.
+          </p>
+          <form>
+            <div class="choices">
+              <label>Rendering<select id="quality"></select></label>
+              <label>Route<select id="route"></select></label>
+            </div>
+            <div id="scaling">
+              <label for="scale">Scene resolution</label>
+              <select id="scale">
+                <option value="adaptive">Adaptive · as in game</option>
+                <option value="fixed">Fixed · 100%</option>
+              </select>
+            </div>
+            <div class="plan">
+              <p id="plan" aria-live="polite"></p>
+              <p id="path"></p>
+              <p id="warning" hidden></p>
+            </div>
+            <div class="actions">
+              <button id="start" class="primary" type="submit" disabled>
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                  <path
+                    d="M3 1.5 Q3 .25 4.25 1L14 7 Q15.5 8 14 9L4.25 15Q3 15.75 3 14.5Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                Start benchmark
+              </button>
+              <button type="button" id="copyTest">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m10 6 2-2a5.65 5.65 0 0 1 8 8l-3 3a5.65 5.65 0 0 1-8 0M14 18l-2 2a5.65 5.65 0 0 1-8-8l3-3a5.65 5.65 0 0 1 8 0"
+                  />
+                </svg>
+                Copy test link
+              </button>
+            </div>
+          </form>
+          <p id="status" role="status">
+            Keep this tab visible. Results stay on this device until you share them.
+          </p>
+          <button id="reload" type="button" hidden>Reload benchmark</button>
+          <p id="padHelp" hidden>D-pad to choose and adjust · A to select · B to stop</p>
+          <div class="secondary">
+            <button id="open" class="link" type="button">Open a report</button>
+            <button id="previous" class="link" type="button" hidden>View last result</button>
+            <button id="about" class="link" type="button">How it works</button>
+          </div>
+          <p id="compare" hidden></p>
+        </section>
+        <section id="results" hidden aria-labelledby="reportHeading">
+          <div class="spread">
+            <h1 id="reportHeading" tabindex="-1">Flight report</h1>
+            <button type="button" id="again">New flight</button>
+          </div>
+          <p id="total"></p>
+          <div id="scores">
+            <div><span>Average</span><strong id="rate"></strong></div>
+            <div><span>1% low</span><strong id="low"></strong></div>
+            <div><span>P95 frame time</span><strong id="pace"></strong></div>
+            <div><span>Over 25 ms</span><strong id="slow"></strong></div>
+          </div>
+          <p id="difference" hidden></p>
+          <div class="split">
+            <section id="breakdown" aria-label="Results by view">
+              <table aria-label="Frame rate, 95th percentile frame interval and average resolution scale">
+                <thead>
+                  <tr>
+                    <th>View</th>
+                    <th>fps</th>
+                    <th>P95</th>
+                    <th>Scale</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+              <p id="insight"></p>
+              <p id="detail"></p>
+              <button id="explain" type="button" class="link">How to read these results</button>
+            </section>
+            <section id="sharing" aria-labelledby="system">
+              <h2 id="system">Hardware</h2>
+              <p id="device"></p>
+              <p id="hardware"></p>
+              <label id="modelLabel"
+                >Device or components <span>(optional)</span>
+                <input
+                  id="model"
+                  maxlength="80"
+                  type="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="e.g. iPhone 17 Pro or RTX 3060"
+                />
+              </label>
+              <p id="sharedModel" hidden></p>
+              <div class="actions">
+                <button id="send" class="primary" type="button">Send results</button>
+                <button id="copyReport" type="button">Copy result link</button>
+              </div>
+              <p id="privacy">Review your report before sending it to the game’s developer.</p>
+              <div class="secondary">
+                <a id="save" class="link">Save JSON</a>
+                <a id="csv" class="link">Save CSV</a>
+                <button id="copyText" type="button" class="link">Copy text</button>
+                <button id="native" type="button" class="link" hidden>Share…</button>
+              </div>
+              <p id="resultStatus" role="status"></p>
+            </section>
+          </div>
+        </section>
+        <footer>
+          <span id="build"></span>
+          <button class="link" id="sources" type="button">Credits &amp; licences</button>
+        </footer>
+      </div>
+    </main>
+    <aside hidden aria-label="Benchmark in progress">
+      <canvas aria-label="Automatic flight through Noctua"></canvas>
+      <div id="hud">
+        <div><span id="view" role="status"></span><small id="phase"></small></div>
+        <button id="stop" type="button">Stop</button>
+      </div>
+      <div id="flightProgress"><div></div></div>
+    </aside>
+    <dialog id="info" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle">How it works</h2>
+      <p>
+        The benchmark uses the game’s renderer in a separate session. Your season and settings stay untouched.
+        Close other demanding apps, use the same power mode and keep the test visible. Switching tabs
+        interrupts the flight.
+      </p>
+      <p>
+        Standard runs the same six views at every preset. Short flight checks the owl, river and aspens. Full
+        route repeats the original trials, with a longer flight on High and a shorter one on Cinematic. Each
+        camera advances by 1/60 of a second per frame.
+      </p>
+      <p>
+        The canvas targets the preset’s output size, even on a small display. Adaptive lets the game adjust
+        scene resolution. Fixed holds it at 100%. Cinematic can render above the output size. Scale is the
+        mean scene width relative to output width.
+      </p>
+      <p>
+        For a fair comparison, use the same build, route, preset and resolution mode. Low uses lighter scenery
+        on a phone. Some handhelds use smaller textures. Browser refresh limits, heat and power settings
+        affect results. The idle browser rate measures 24 animation intervals before rendering the route. It
+        can differ from the display’s advertised refresh rate.
+      </p>
+      <p>
+        Each view warms up for 36 frames. Average fps divides completed frames by elapsed time, including the
+        final GPU wait. Loading and warm-up time are excluded.
+      </p>
+      <p>
+        1% low converts the mean interval of the slowest 1% of frames to fps. P95 and P99 show the frame times
+        that 95% and 99% of intervals met or beat. At 60 fps a frame takes 16.7 ms. Shorter times are better.
+      </p>
+      <p>
+        Test links contain settings only. Result links include the hardware information and measurements shown
+        in the report. Anyone with the link can read them. The JSON from your own flight includes individual
+        frame intervals and available GPU timings.
+      </p>
+      <button class="primary close" type="button">Close</button>
+    </dialog>
+    <dialog id="notice" aria-labelledby="creditsTitle">
+      <h2 id="creditsTitle">Credits &amp; licences</h2>
+      <pre id="credits"></pre>
+      <button class="primary close" type="button">Close</button>
+    </dialog>
+    <dialog id="review" aria-labelledby="sendTitle">
+      <h2 id="sendTitle">Send this report?</h2>
+      <p>
+        Noctua’s developer will receive the details below in a private inbox, along with per-view timings,
+        resolution, draw counts and a random ID for this run.
+      </p>
+      <p id="reviewData"></p>
+      <p>
+        Leave names and contact details out of the hardware field. Your save, browser history and individual
+        frame samples stay on this device.
+      </p>
+      <p id="sendStatus" role="status"></p>
+      <a class="link" id="fallback" target="_blank" rel="noopener noreferrer" hidden>Open submission page</a>
+      <div class="actions">
+        <button id="confirm" type="button" class="primary">Send report</button>
+        <button class="close" type="button">Cancel</button>
+      </div>
+    </dialog>
+    <dialog id="manual" aria-labelledby="copyTitle">
+      <h2 id="copyTitle">Copy manually</h2>
+      <p>Select and copy the text below.</p>
+      <textarea id="copyValue" aria-label="Text to copy" rows="5" readonly></textarea>
+      <button class="primary close" type="button">Close</button>
+    </dialog>
+    <dialog id="import" aria-labelledby="importTitle">
+      <h2 id="importTitle">Open a report</h2>
+      <p>View a saved result or fly the same route to compare. Files are read on this device.</p>
+      <label
+        >Result link<input id="paste" type="url" autocomplete="off" placeholder="Paste a Noctua result link"
+      /></label>
+      <input id="file" type="file" hidden accept=".json,application/json" />
+      <p role="status" id="fileStatus"></p>
+      <div class="actions">
+        <button type="button" id="read" class="primary">View link</button>
+        <button type="button" id="browse">Choose JSON</button>
+        <button class="close" type="button">Cancel</button>
+      </div>
+    </dialog>
+  </body>
+</html>
