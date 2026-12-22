@@ -1,5 +1,11 @@
 # Noctua field references and credits
 
+## The four playable owls
+
+The [owl field notes](../research/README.md) connect the [Great Horned](../research/great-horned.md), [Great Gray](../research/great-gray.md), [American Barn](../research/american-barn.md) and [Snowy](../research/snowy.md) models to photographs, recorded behavior and published species accounts. See also the [flight measurements](../research/flight.md), [nests](../research/nests.md), [age progression](../research/young.md) and [voices](../research/calls.md).
+
+The adult and juvenile rigs build on the existing owl mesh credited below. The chooser portraits are renders of those models. The new field photographs, scans, video frames and audio examples were used for comparison. They are not redistributed in the game.
+
 ## The photographed landscape
 
 The Guide includes ten photographs of Grand Teton National Park, Wyoming, resized for the screen. The skyline uses the first four photographs’ isolated ridgelines and rock detail, reprojected around the fictional valley and relit for the weather and time of day. The arrangement of the peaks and the terrain you can fly through are fictional.

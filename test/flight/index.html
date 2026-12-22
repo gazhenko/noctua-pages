@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0d110f" />
     <meta
       name="description"
-      content="Inhabit a great horned owl in a living river valley. Hunt by ear, fly on the wind and raise a brood."
+      content="Choose one of four owl species in the Teton Range. Hunt by ear, fly on the wind and raise a brood."
     />
     <title>Noctua · First flight</title>
     <link rel="icon" href="./assets/icon-sFIM4_x9.svg" />
@@ -17,8 +17,8 @@
         color: #f3efe6;
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-CAHRHVPL.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DbMdNINw.css">
+    <script type="module" crossorigin src="./assets/index-CBFYwWm4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CbmjjQuO.css">
   <meta name="robots" content="noindex"><style>/* The backdrop is a frame from the valley, included only in the test site. */
 #updates {
   --gutter: clamp(22px, 3.2vw, 34px);
@@ -241,12 +241,11 @@
 </style></head>
   <body>
     <main id="field" aria-label="Noctua">
-      <canvas
-        id="world"
-        tabindex="0"
-        aria-label="Great horned owl simulation. Press Space to fly, L to listen or Escape for controls."
-      ></canvas>
+      <canvas id="world" tabindex="0" aria-label="Noctua owl simulation. Choose a species to begin."></canvas>
       <div id="hud">
+        <button id="owl-action" type="button" aria-label="Perform a species display" hidden>
+          <span aria-hidden="true">Y</span><b aria-live="polite"></b>
+        </button>
         <span id="fps" hidden><b>–</b> FPS</span>
         <aside id="act" aria-live="polite" aria-atomic="true" hidden>
           <span></span>
@@ -306,7 +305,8 @@
     <input type="file" id="load" accept=".json,application/json" hidden />
   <dialog id="updates" aria-labelledby="updates-title" aria-describedby="changes">
     <header><p>Noctua</p><h2 id="updates-title">What’s new</h2></header>
-    <ul class="changes" id="changes" role="list" tabindex="0"><li data-release="69">Turn on Show FPS in Settings → Display to see your frame rate in the top left as you fly.</li><li data-release="69">Cinematic now renders at up to your screen’s resolution, saving work on smaller displays.</li><li data-release="69">Fly beyond the valley to uncover new places on the Territory map. Your field log remembers each discovery.</li><li data-release="69">The rifle shot in the story is now louder and more sudden, with an echo from the far slopes.</li>
+    <ul class="changes" id="changes" role="list" tabindex="0"><li data-release="70">Choose a Great Horned, Great Gray, American Barn or Snowy Owl before your first lesson. Each has its own saved season.</li><li data-release="70">Open Life cycle to watch an egg hatch. Drag through the growing days and listen to the young owl’s calls.</li><li data-release="70">Try Y on a perch and in free flight. Listen first in flight to try a hunting movement.</li><li data-release="70">Switch owls in Settings → Save data → Change species.</li>
+<li data-release="69">Turn on Show FPS in Settings → Display to see your frame rate in the top left as you fly.</li><li data-release="69">Cinematic now renders at up to your screen’s resolution, saving work on smaller displays.</li><li data-release="69">Fly beyond the valley to uncover new places on the Territory map. Your field log remembers each discovery.</li><li data-release="69">The rifle shot in the story is now louder and more sudden, with an echo from the far slopes.</li>
 <li data-release="68">The menu fills the screen and works with a controller from end to end. Tonight shows what your family needs and where to start. LB and RB change tab, and LT and RT change the page inside a tab.</li>
 <li data-release="67">Flight is smoother on Steam Deck. Wildflowers stay rooted as you skim the meadow, and the owl’s neck feathers follow its head when you look down.</li>
 <li data-release="66">Measure your frame rate over the river and through the aspens. Share the same test with friends or send your results to the developer. <a href="./benchmark/" target="_blank" rel="noopener">Open the flight benchmark</a></li>
