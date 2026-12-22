@@ -2,7 +2,7 @@
 
 ## The photographed landscape
 
-The field guide includes ten photographs of Grand Teton National Park, Wyoming, resized for the screen. The skyline uses the first four photographs’ isolated ridgelines and rock detail, reprojected around the fictional valley and relit for the weather and time of day. The arrangement of the peaks and the terrain you can fly through are fictional.
+The Guide includes ten photographs of Grand Teton National Park, Wyoming, resized for the screen. The skyline uses the first four photographs’ isolated ridgelines and rock detail, reprojected around the fictional valley and relit for the weather and time of day. The arrangement of the peaks and the terrain you can fly through are fictional.
 
 - [Teton Range from Blacktail Butte](<https://commons.wikimedia.org/wiki/File:Teton_Range_from_Blacktail_Butte_(48876975761).jpg>) by National Park Service / Adams, public domain.
 - [Leigh Lake panorama facing west](https://commons.wikimedia.org/wiki/File:Leigh_Lake_panorama_facing_west_20100913.jpg) by Mark Wagner, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/).
