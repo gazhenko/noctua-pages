@@ -181,7 +181,9 @@ The clutch, cracked shell caps, curled grass, hatchlings, loose down, drifting f
 
 Grab3D publishes the [owl](https://grab3d.com/models/animals/owl/), [rabbit](https://grab3d.com/models/animals/rabbit/), [fox](https://grab3d.com/models/animals/fox/), [crow](https://grab3d.com/models/animals/crow/) and [rat](https://grab3d.com/models/animals/rat/) base meshes and maps under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The asset pipeline reduces and repacks the geometry. Blender reprojects the fur of the small mammals from the detailed models onto new UV layouts, so the coat stays continuous when the limbs bend. The game adds the skeletons, eye surfaces, down, feather filaments, curved flight feathers, articulated wings and tails. The juvenile uses a re-proportioned owl mesh with its own down texture, individually rooted filaments, a rounded crown and articulated head, feet, ear tufts and wings. The vole and deer mouse use different proportions of the rodent mesh. The young cottontail uses a scaled rabbit.
 
-The bodies of the lantern hiker, the hunter in the thicket, the tractor driver, the two men of the logging crew and the camper by the smoking fire, their joint weights and the skin of their faces come from [MakeHuman](https://static.makehumancommunity.org/about/license.html): the base mesh, the shape targets and the game skeleton from [MPFB](https://github.com/makehumancommunity/mpfb2), and the “old caucasian male”, “middleage caucasian male”, “young caucasian male 2”, “old asian male” and “young lightskinned female” skins from the MakeHuman system assets, all released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). `node tools/person/index.mjs <name>` poses the body, lets the clothes fall onto it with Blender’s cloth simulation, adds hair, hat, gloves, boots and whatever they carry, paints them, and bakes everything onto the light model in `public/field/<name>.bin`. The way they move is made in the game.
+The bodies of the lantern hiker, the hunter in the thicket, the tractor driver, the two men of the logging crew and the camper by the smoking fire and their joint weights come from [MakeHuman](https://static.makehumancommunity.org/about/license.html): the base mesh, the shape targets and the game skeleton from [MPFB](https://github.com/makehumancommunity/mpfb2), all released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). How long their arms and legs are and how wide their hips, wrists and calves follows people of the same height and weight in the [2012 Anthropometric Survey of U.S. Army Personnel (ANSUR II)](https://www.openlab.psu.edu/datasets/ansur2/), which is in the public domain. `node tools/person/index.mjs <name>` poses the body, lets the clothes fall onto it with Blender’s cloth simulation, adds hat, gloves, boots and whatever they carry, paints them, and bakes everything onto the light model in `public/field/<name>.bin`. The way they move is made in the game.
+
+Their heads are blends of scanned people from the ICT Face Model Light of [ICT FaceKit](https://github.com/ICT-VGL/ICT-FaceKit), © 2020 USC Institute for Creative Technologies, under the [MIT license](https://github.com/ICT-VGL/ICT-FaceKit/blob/master/LICENSE), aged and given weight with MakeHuman’s targets. The skin is mixed from the “old caucasian male”, “middleage caucasian male”, “young caucasian male 2”, “old asian male” and “young caucasian female” skins of the MakeHuman system assets, and from “middle aged eurasian female” and “old eurasian male” by onlytheghosts in its [first](https://static.makehumancommunity.org/assets/assetpacks/skins01.html) and [second](https://static.makehumancommunity.org/assets/assetpacks/skins02.html) skin packs; “old slavic male” by jartur69 tells where a beard grows. All of them are CC0. Beards, brows, lashes and hair are drawn by `tools/person/locks.mjs`. Openly licensed photographs, four to six for each character, set the targets for where the eyes, nose, mouth and jaw are and for the color of skin and hair. Nobody in the valley has the face of one real person, and the game includes none of the photographs.
 
 The [raccoon mesh and maps from Mint](https://mint.gg/free-3d-models/raccoon) are [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The game adds a distance-driven climbing gait, fur, facial markings and eye reflections. The fox has an articulated neck, legs, ears and tail. The crows use separate feathered wings. The nest lining, bark flakes, loose feathers and supporting branches are generated in the game.
 
@@ -436,3 +438,28 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+ICT FaceKit
+
+MIT License
+
+Copyright (c) 2020 USC Institute for Creative Technologies
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
